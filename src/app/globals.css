@@ -28,7 +28,7 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 
 .card { background: var(--cream-50); border-radius: var(--r-card); border: 1px solid var(--line-200); padding: 16px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 20px; border-radius: var(--r-btn); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; flex-shrink: 0; min-height: 48px; padding: 0 20px; border-radius: var(--r-btn); font-weight: 600; }
 .btn-primary { background: var(--roast-700); color: #fff; }
 .btn-ghost { background: var(--cream-50); color: var(--roast-700); border: 1px solid var(--roast-700); }
 .btn-block { width: 100%; }
