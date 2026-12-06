@@ -1,3 +1,4 @@
 # PRJ-0063 규칙
 - 결제나 택배 연동을 넣지 않는다. 추천 이유와 제외 이유를 항상 함께 보여 준다.
-- 시험: `python -m pytest -q` (11개). 확인 못 한 것은 README에 정직하게 적는다.
+- 스택: Next.js(App Router) + Vercel + Neon Postgres. 추천 엔진은 `src/lib/engine.ts`(기존 Python 이식).
+- 시험: `npm test` (vitest). 확인 못 한 것은 README에 정직하게 적는다.
