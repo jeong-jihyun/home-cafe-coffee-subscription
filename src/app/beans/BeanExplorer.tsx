@@ -30,7 +30,9 @@ export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: s
       (!method || b.methods.includes(method)) &&
       (decaf ? b.decaf : true));
     const key = (b: Bean) => (sort === "rec" ? distance(BASE, b) : sort === "roast" ? age(b, t) : b.price_per_200g);
-    return f.sort((a, b) => key(a) - key(b));
+    // 선택할 수 없는 원두(오래됨·미래 로스팅·재고 200g 미만)는 뒤로
+    const off = (b: Bean) => { const d = age(b, t); return d < 0 || d > STALE || b.stock_g < 200 ? 1 : 0; };
+    return f.sort((a, b) => off(a) - off(b) || key(a) - key(b));
   }, [beans, q, taste, method, decaf, sort, t]);
 
   const reset = () => { setQ(""); setTaste(null); setMethod(null); setDecaf(false); };
