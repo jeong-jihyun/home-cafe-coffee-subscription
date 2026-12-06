@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { recommend, freshness, age, DISCLAIMER, Profile } from "@/lib/engine";
+import { freshness, age, iso, DISCLAIMER } from "@/lib/engine";
+import HomePick from "@/components/HomePick";
 import { demoBeans, todayKST } from "@/lib/demo";
 import BeanImage from "@/components/BeanImage";
 import { beanImg } from "@/data/images";
 import FreshnessBadge from "@/components/FreshnessBadge";
 
 export const dynamic = "force-dynamic";
-
-// 취향 진단 전 기본 프로필(3단계에서 고객 프로필로 대체)
-const DEFAULT_PROFILE: Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
 
 function greeting() {
   const h = new Date(Date.now() + 9 * 3600000).getUTCHours();
@@ -18,8 +16,6 @@ function greeting() {
 export default function Home() {
   const today = todayKST();
   const beans = demoBeans(today);
-  const { recs } = recommend(DEFAULT_PROFILE, beans, today, 1);
-  const pick = recs[0];
   const popular = beans.filter((b) => age(b, today) >= 0 && age(b, today) <= 45);
 
   return (
@@ -33,15 +29,7 @@ export default function Home() {
         <h1 className="display" style={{ marginTop: 4 }}>오늘의 커피를<br />만나보세요</h1>
       </section>
 
-      {pick && (
-        <div className="hero" style={{ marginTop: 20 }}>
-          <span className="hero-tag">★ 이번 달의 추천</span>
-          <strong className="h1">{pick.name}</strong>
-          <span>{pick.bean.notes?.join(" · ")}</span>
-          <span style={{ fontSize: 13, opacity: 0.9 }}>추천 이유: {pick.reasons.slice(0, 2).join(", ")}</span>
-          <Link className="btn btn-block" href={`/beans/${pick.bean.id}`}>이번 원두 만나보기 ›</Link>
-        </div>
-      )}
+      <HomePick beans={beans} today={iso(today)} />
 
       <section className="section">
         <div className="section-head">

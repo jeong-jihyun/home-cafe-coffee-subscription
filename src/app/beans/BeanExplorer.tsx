@@ -5,6 +5,7 @@ import { Bean, METHODS, STALE, age, distance, freshness, parseDate } from "@/lib
 import { beanImg } from "@/data/images";
 import BeanImage from "@/components/BeanImage";
 import FreshnessBadge from "@/components/FreshnessBadge";
+import { useProfile } from "@/lib/profile";
 
 const TASTES = [
   { key: "bright", label: "산뜻한 산미", test: (b: Bean) => b.acidity >= 4 },
@@ -12,11 +13,10 @@ const TASTES = [
   { key: "body", label: "묵직한 바디", test: (b: Bean) => b.body >= 4 },
 ];
 const SORTS = { rec: "추천순", roast: "로스팅 최신순", price: "낮은 가격순" } as const;
-// 취향 진단 전 기본 취향(3단계 이후 고객 프로필로 대체)
-const BASE = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
 
 export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: string }) {
   const t = parseDate(today);
+  const { profile: BASE, saved } = useProfile();
   const [q, setQ] = useState("");
   const [taste, setTaste] = useState<string | null>(null);
   const [method, setMethod] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: s
     // 선택할 수 없는 원두(오래됨·미래 로스팅·재고 200g 미만)는 뒤로
     const off = (b: Bean) => { const d = age(b, t); return d < 0 || d > STALE || b.stock_g < 200 ? 1 : 0; };
     return f.sort((a, b) => off(a) - off(b) || key(a) - key(b));
-  }, [beans, q, taste, method, decaf, sort, t]);
+  }, [beans, q, taste, method, decaf, sort, t, BASE]);
 
   const reset = () => { setQ(""); setTaste(null); setMethod(null); setDecaf(false); };
 
@@ -88,7 +88,7 @@ export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: s
             })}
           </ul>
         )}
-        <p className="caption" style={{ marginTop: 16 }}>추천순은 기본 취향(산미 4·바디 2·쓴맛 2) 기준이에요. 취향 진단을 하면 내 취향 기준으로 바뀌어요(3단계).</p>
+        <p className="caption" style={{ marginTop: 16 }}>추천순은 {saved ? "내 취향" : "기본 취향"}(산미 {BASE.acidity}·바디 {BASE.body}·쓴맛 {BASE.bitter}) 기준이에요.{!saved && " 취향 진단을 하면 내 취향 기준으로 바뀌어요."}</p>
       </div>
     </main>
   );
