@@ -3,7 +3,7 @@ import * as E from "./engine";
 import beansJson from "../data/beans.json";
 
 const B = beansJson as E.Bean[];
-const P: E.Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "격주", grams: 200 };
+const P: E.Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
 const T = E.parseDate("2026-11-11");
 const names = (r: E.Rec[]) => r.map((x) => x.name);
 
@@ -41,8 +41,11 @@ describe("추천 엔진 (Python 테스트 이식)", () => {
     expect(E.iso(ds[0])).toBe("2026-11-16");
     expect(ds.every((d) => d.getUTCDay() !== 0 && d.getUTCDay() !== 6)).toBe(true);
     expect(ds.length).toBe(4);
-    const m = E.schedule({ cycle: "매월" }, "2026-11-02");
-    expect((m[1].getTime() - E.parseDate("2026-11-02").getTime()) / 86400000).toBe(28);
+    for (const [c, n] of [["1주", 7], ["3주", 21], ["4주", 28]] as const) {
+      const m = E.schedule({ cycle: c }, "2026-11-02");
+      expect((m[1].getTime() - E.parseDate("2026-11-02").getTime()) / 86400000).toBe(n);
+    }
+    expect(E.checkProfile({ ...P, cycle: "격주" }).join()).toContain("배송 주기");
   });
   it("잘못된 프로필은 오류를 모아서 알림", () => {
     expect(() => E.recommend({ ...P, acidity: 9, method: "뭐든" }, B, T)).toThrow(/acidity[\s\S]*추출 방식/);

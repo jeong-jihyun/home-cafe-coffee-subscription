@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { recommend, freshness, age, DISCLAIMER, Profile } from "@/lib/engine";
 import { demoBeans, todayKST } from "@/lib/demo";
+import BeanImage from "@/components/BeanImage";
+import { beanImg } from "@/data/images";
 import FreshnessBadge from "@/components/FreshnessBadge";
 
 export const dynamic = "force-dynamic";
 
 // 취향 진단 전 기본 프로필(3단계에서 고객 프로필로 대체)
-const DEFAULT_PROFILE: Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "격주", grams: 200 };
+const DEFAULT_PROFILE: Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
 
 function greeting() {
   const h = new Date(Date.now() + 9 * 3600000).getUTCHours();
@@ -37,7 +39,7 @@ export default function Home() {
           <strong className="h1">{pick.name}</strong>
           <span>{pick.bean.notes?.join(" · ")}</span>
           <span style={{ fontSize: 13, opacity: 0.9 }}>추천 이유: {pick.reasons.slice(0, 2).join(", ")}</span>
-          <Link className="btn btn-block" href="/beans">이번 원두 만나보기 ›</Link>
+          <Link className="btn btn-block" href={`/beans/${pick.bean.id}`}>이번 원두 만나보기 ›</Link>
         </div>
       )}
 
@@ -48,12 +50,12 @@ export default function Home() {
         </div>
         <div className="bean-row">
           {popular.map((b) => (
-            <div key={b.id} className="bean-mini">
-              <div className="bean-thumb">{b.origin}</div>
+            <Link key={b.id} href={`/beans/${b.id}`} className="bean-mini">
+              <BeanImage file={beanImg(b.id)} label={b.origin ?? b.name} />
               <p style={{ marginTop: 8, fontWeight: 600, fontSize: 14 }}>{b.name}</p>
               <p className="caption">{b.price_per_200g.toLocaleString()}원 / 200g</p>
               <FreshnessBadge label={freshness(age(b, today))} />
-            </div>
+            </Link>
           ))}
         </div>
       </section>

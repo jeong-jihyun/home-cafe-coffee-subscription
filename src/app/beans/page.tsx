@@ -1,8 +1,10 @@
-export default function Page() {
-  return (
-    <main className="section">
-      <h1 className="h1">원두 탐색</h1>
-      <p className="card" style={{ marginTop: 16 }}>2단계에서 만들어질 화면이에요.</p>
-    </main>
-  );
+import { demoBeans, todayKST } from "@/lib/demo";
+import { iso } from "@/lib/engine";
+import BeanExplorer from "./BeanExplorer";
+
+export const dynamic = "force-dynamic";
+
+export default function BeansPage() {
+  const today = todayKST();
+  return <BeanExplorer beans={demoBeans(today)} today={iso(today)} />;
 }

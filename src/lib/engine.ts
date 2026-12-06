@@ -8,7 +8,7 @@ export const METHODS: Record<string, string> = {
   프렌치프레스: "굵게",
   콜드브루: "굵게",
 };
-export const CYCLES: Record<string, number> = { 격주: 14, 매월: 28 };
+export const CYCLES: Record<string, number> = { "1주": 7, "2주": 14, "3주": 21, "4주": 28 }; // 고객이 1~4주 중 선택
 export const FRESH_MIN = 5, FRESH_MAX = 30, STALE = 45; // 로스팅 후 일수 기준(예시값)
 
 export interface Profile {

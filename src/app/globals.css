@@ -59,3 +59,27 @@ button { font: inherit; cursor: pointer; border: 0; background: none; color: inh
 .notice { margin: 28px var(--pad) 0; font-size: 12px; line-height: 18px; color: var(--cocoa-500); background: var(--cream-50); border: 1px dashed var(--line-200); border-radius: 12px; padding: 12px; }
 
 @media (prefers-reduced-motion: no-preference) { .tab, .btn { transition: color .18s ease-out, background .18s ease-out; } }
+
+/* 2단계: 탐색·상세 */
+.input, .form-rows select, .select-sm { width: 100%; min-height: 44px; border: 1px solid var(--line-200); background: var(--cream-50); border-radius: var(--r-input); padding: 0 14px; font: inherit; color: inherit; }
+.select-sm { width: auto; min-height: 36px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip-btn { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-200); background: var(--cream-50); font-size: 14px; }
+.chip-btn[aria-pressed="true"] { background: var(--roast-700); border-color: var(--roast-700); color: #fff; }
+.chip-btn[aria-pressed="true"]::before { content: "✓ "; }
+.bean-grid { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+.bean-card { display: block; }
+.empty { display: grid; gap: 8px; justify-items: start; }
+.detail-img { width: 100%; aspect-ratio: 4/3; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 20px; background: linear-gradient(150deg, #b48a6c, var(--roast-700)); }
+.info-list { display: grid; gap: 10px; }
+.info-list div { display: grid; grid-template-columns: 84px 1fr; gap: 8px; }
+.info-list dt { color: var(--cocoa-500); font-size: 14px; }
+.taste-row { display: grid; grid-template-columns: 40px 1fr 32px; align-items: center; gap: 12px; padding: 6px 0; }
+.taste-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.taste-track i { height: 8px; border-radius: 4px; background: var(--line-200); }
+.taste-track i.on { background: var(--roast-700); }
+.form-rows { display: grid; gap: 12px; }
+.form-rows label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.buy-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+.buy-bar .btn { flex: 1; max-width: 220px; }
+.btn:disabled { background: var(--line-200); color: var(--cocoa-500); cursor: not-allowed; }
