@@ -14,6 +14,7 @@ export default function TabBar() {
   const path = usePathname();
   return (
     <nav className="tabbar" aria-label="주요 메뉴">
+      <span className="side-logo">BEANLY</span>
       {TABS.map((t) => {
         const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
