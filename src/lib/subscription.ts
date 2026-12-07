@@ -49,9 +49,11 @@ export function validate(s: Pick<Sub, "type" | "bean_ids" | "grams" | "cycle">, 
 }
 
 /** 이번 회차에 보낼 원두. 추천형은 취향 1순위(추천 불가 시 빈 배열). */
-export function beansFor(s: Sub, beans: Bean[], profile: Profile, today: string): Bean[] {
+export function beansFor(s: Sub, beans: Bean[], profile: Profile, today: string, disliked: string[] = []): Bean[] {
   if (s.type === "curated") {
-    const r = recommend({ ...profile, grams: s.grams, cycle: s.cycle }, beans, parseDate(today), 1).recs[0];
+    // 내가 2점 이하로 평가한 원두는 추천형에서 뺀다
+    const pool = beans.filter((b) => !disliked.includes(b.id!));
+    const r = recommend({ ...profile, grams: s.grams, cycle: s.cycle }, pool, parseDate(today), 1).recs[0];
     return r ? [r.bean] : [];
   }
   return s.bean_ids.map((id) => beans.find((b) => b.id === id)).filter((b): b is Bean => !!b);

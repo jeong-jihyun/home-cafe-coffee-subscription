@@ -36,6 +36,14 @@ const SCHEMA = [
   `create table if not exists subscription_events (
      id serial primary key, subscription_id int not null references subscriptions(id) on delete cascade,
      event_type text not null, before_json jsonb, after_json jsonb, created_at timestamptz default now())`,
+  `create table if not exists beans (
+     id text primary key, name text not null, origin text not null default '', region text not null default '', process text not null default '',
+     roaster text not null default '', notes text[] not null default '{}', description text not null default '', roasted date not null,
+     acidity int not null, body int not null, bitter int not null, methods text[] not null default '{}', stock_g int not null default 0,
+     price_per_200g int not null, decaf boolean not null default false, active boolean not null default true, updated_at timestamptz default now())`,
+  `create table if not exists ratings (
+     user_id int not null references users(id) on delete cascade, bean_id text not null, score int not null check (score between 1 and 5),
+     note text not null default '', created_at timestamptz default now(), primary key (user_id, bean_id))`,
 ];
 let ready: Promise<void> | null = null;
 function ensure() {

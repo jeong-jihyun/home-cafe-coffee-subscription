@@ -48,3 +48,10 @@ describe("구독 규칙", () => {
     expect(() => S.pause(S.cancel(base), T, 2)).toThrow();
   });
 });
+
+describe("평가 반영", () => {
+  it("2점 이하로 평가한 원두는 추천형에서 뺀다", () => {
+    const s: S.Sub = { ...base, type: "curated", bean_ids: [] };
+    expect(S.beansFor(s, B, P, T, ["ethiopia-yirgacheffe"])[0].id).not.toBe("ethiopia-yirgacheffe");
+  });
+});

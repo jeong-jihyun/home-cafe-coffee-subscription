@@ -2,7 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/session";
 import { getAddress } from "@/lib/store";
-import { demoBeans, todayKST } from "@/lib/demo";
+import { todayKST } from "@/lib/demo";
+import { getBeans } from "@/lib/beans";
 import { iso } from "@/lib/engine";
 import { firstSelectable } from "@/lib/subscription";
 import Builder from "./Builder";
@@ -17,7 +18,7 @@ export default async function NewSubscription() {
   return (
     <main>
       <header className="topbar"><Link href="/subscription">‹ 나의 구독</Link><span className="h2">새 구독</span><span /></header>
-      <Builder beans={demoBeans()} today={today} first={firstSelectable(today)} hasAddress={!!addr} />
+      <Builder beans={await getBeans()} today={today} first={firstSelectable(today)} hasAddress={!!addr} />
     </main>
   );
 }

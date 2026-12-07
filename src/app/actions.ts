@@ -1,8 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { auth, signIn, signOut } from "@/auth";
-import { demoBeans, todayKST } from "@/lib/demo";
+import { auth, isAdmin, signIn, signOut } from "@/auth";
+import { todayKST } from "@/lib/demo";
+import { AdminBean, checkBean, getBean, getBeans, rateBean, upsertBean } from "@/lib/beans";
 import { Profile, checkProfile, iso } from "@/lib/engine";
 import * as store from "@/lib/store";
 import * as S from "@/lib/subscription";
@@ -59,7 +60,7 @@ export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" 
     const user = await uid();
     const t = today();
     const s: S.Sub = { ...input, bean_ids: input.type === "curated" ? [] : input.bean_ids, status: "active", pause_until: null, next_date: S.weekday(input.next_date) };
-    const err = S.validate(s, demoBeans());
+    const err = S.validate(s, await getBeans());
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.next_date) || input.next_date < S.firstSelectable(t)) err.push(`첫 배송일은 ${S.firstSelectable(t)} 이후`);
     const saved = await store.getAddress(user);
     if (!saved) {
@@ -88,10 +89,42 @@ export async function updateSubscription(id: number, op: Op): Promise<Result> {
       : op.kind === "pause" ? S.pause(s, t, op.weeks)
       : op.kind === "resume" ? S.resume(s, t)
       : op.kind === "cancel" ? S.cancel(s)
-      : S.change(s, t, op.patch, demoBeans());
+      : S.change(s, t, op.patch, await getBeans());
     await store.write(s, after, op.kind);
     revalidatePath(`/subscription/${id}`);
     revalidatePath("/subscription");
     return { ok: true, msg: DONE[op.kind] };
+  } catch (e) { return fail(e); }
+}
+
+// ── 커피 평가 ──
+export async function rate(beanId: string, score: number, note: string): Promise<Result> {
+  try {
+    if (!Number.isInteger(score) || score < 1 || score > 5) return { ok: false, msg: "별점을 골라 주세요" };
+    const user = await uid();
+    if (!(await getBeans({ all: true })).some((b) => b.id === beanId)) return { ok: false, msg: "없는 원두예요" };
+    await rateBean(user, beanId, score, note ?? "");
+    revalidatePath(`/beans/${beanId}`); revalidatePath("/my");
+    return { ok: true, msg: score <= 2 ? "평가를 저장했어요. 추천형 구독에서는 이 원두를 빼고 골라 드려요" : "평가를 저장했어요" };
+  } catch (e) { return fail(e); }
+}
+
+// ── 운영자 ──
+async function admin() {
+  const s = await auth();
+  if (!isAdmin(s?.user?.email)) throw new S.RuleError("STATE", "운영자만 할 수 있어요");
+}
+export async function saveBeanAction(b: AdminBean, isNew: boolean): Promise<Result> {
+  try {
+    await admin();
+    const clean: AdminBean = { ...b, id: b.id?.trim().toLowerCase(), notes: (b.notes ?? []).map((n) => n.trim()).filter(Boolean).slice(0, 5) };
+    const err = checkBean(clean);
+    if (err.length) return { ok: false, msg: `확인해 주세요: ${err.join(", ")}` };
+    const exists = await getBean(clean.id!);
+    if (isNew && exists) return { ok: false, msg: "같은 ID의 원두가 이미 있어요" };
+    if (!isNew && !exists) return { ok: false, msg: "원두를 찾을 수 없어요" };
+    await upsertBean(clean);
+    revalidatePath("/admin"); revalidatePath("/beans"); revalidatePath("/");
+    return { ok: true, msg: isNew ? "원두를 등록했어요" : "저장했어요" };
   } catch (e) { return fail(e); }
 }

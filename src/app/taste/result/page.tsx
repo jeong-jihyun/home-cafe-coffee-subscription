@@ -1,10 +1,11 @@
-import { demoBeans, todayKST } from "@/lib/demo";
+import { todayKST } from "@/lib/demo";
+import { getBeans } from "@/lib/beans";
 import { iso } from "@/lib/engine";
 import Result from "./Result";
 
 export const dynamic = "force-dynamic";
 
-export default function Page() {
+export default async function Page() {
   const today = todayKST();
-  return <Result beans={demoBeans(today)} today={iso(today)} />;
+  return <Result beans={await getBeans()} today={iso(today)} />;
 }

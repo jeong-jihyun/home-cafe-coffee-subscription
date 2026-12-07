@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/session";
 import { listSubs } from "@/lib/store";
-import { demoBeans, todayKST } from "@/lib/demo";
+import { todayKST } from "@/lib/demo";
+import { getBeans } from "@/lib/beans";
 import { iso } from "@/lib/engine";
 import { TYPES, canChange } from "@/lib/subscription";
 import { STATUS_LABEL, fmtDate } from "@/lib/format";
@@ -26,7 +27,7 @@ export default async function SubscriptionPage() {
     );
   }
   const subs = await listSubs(user.id, today);
-  const names = Object.fromEntries(demoBeans().map((b) => [b.id, b.name]));
+  const names = Object.fromEntries((await getBeans({ all: true })).map((b) => [b.id, b.name]));
   return (
     <main>
       <header className="topbar"><h1 className="h1">나의 구독</h1><Link className="btn btn-primary" href="/subscription/new">+ 새 구독</Link></header>

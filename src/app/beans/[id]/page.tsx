@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { demoBeans, todayKST } from "@/lib/demo";
+import { todayKST } from "@/lib/demo";
+import { getBean, beanStats, myRatings } from "@/lib/beans";
+import { currentUser } from "@/lib/session";
+import { hasDb } from "@/lib/db";
+import RateBean from "./RateBean";
 import { STALE, age, freshness } from "@/lib/engine";
 import { beanImg } from "@/data/images";
 import BeanImage from "@/components/BeanImage";
@@ -24,8 +28,11 @@ function TasteBar({ label, v }: { label: string; v: number }) {
 export default async function BeanDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const today = todayKST();
-  const b = demoBeans(today).find((x) => x.id === id);
-  if (!b) notFound();
+  const b = await getBean(id);
+  if (!b || !b.active) notFound();
+  const user = await currentUser();
+  const stats = hasDb() ? await beanStats(b.id!) : { avg: 0, count: 0 };
+  const mine = user ? (await myRatings(user.id)).find((r) => r.bean_id === b.id) ?? null : null;
   const d = age(b, today);
   const blocked = d < 0 || d > STALE ? freshness(d) : null;
 
@@ -61,6 +68,7 @@ export default async function BeanDetail({ params }: { params: Promise<{ id: str
       </section>
 
       <BeanOptions bean={b} blocked={blocked} />
+      <RateBean beanId={b.id!} stats={stats} mine={mine} loggedIn={!!user} />
       </div>
       </div>
     </main>

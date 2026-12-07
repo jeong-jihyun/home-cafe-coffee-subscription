@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { freshness, age, iso, DISCLAIMER } from "@/lib/engine";
 import HomePick from "@/components/HomePick";
-import { demoBeans, todayKST } from "@/lib/demo";
+import { todayKST } from "@/lib/demo";
+import { getBeans } from "@/lib/beans";
 import BeanImage from "@/components/BeanImage";
 import { beanImg } from "@/data/images";
 import FreshnessBadge from "@/components/FreshnessBadge";
@@ -13,9 +14,9 @@ function greeting() {
   return h < 11 ? "좋은 아침이에요 ☀️" : h < 17 ? "좋은 오후예요" : "편안한 저녁이에요";
 }
 
-export default function Home() {
+export default async function Home() {
   const today = todayKST();
-  const beans = demoBeans(today);
+  const beans = await getBeans();
   const popular = beans.filter((b) => age(b, today) >= 0 && age(b, today) <= 45);
 
   return (

@@ -208,3 +208,17 @@ fieldset { border: 0; }
 .addr-list button { width: 100%; text-align: left; display: grid; gap: 2px; padding: 12px; border: 1px solid var(--line-200); border-radius: 12px; background: #fff; }
 .addr-list button .chip { justify-self: start; }
 .addr-embed { height: min(470px, 62dvh); border: 1px solid var(--line-200); border-radius: 12px; overflow: hidden; background: var(--cream-50); }
+
+/* 5단계: 평가·운영자 */
+.stars { display: flex; gap: 4px; }
+.stars button { font-size: 30px; line-height: 1; color: var(--line-200); min-width: 44px; min-height: 44px; }
+.stars button.on { color: var(--amber-500); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line-200); vertical-align: middle; }
+.admin-table th { color: var(--cocoa-500); font-weight: 600; font-size: 12px; }
+.admin-table tr.off { opacity: .5; }
+.table-wrap { overflow-x: auto; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.check-row { display: flex; flex-wrap: wrap; gap: 8px 14px; font-weight: 400; }
+.check-row label { display: flex !important; gap: 6px; align-items: center; font-weight: 400 !important; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--roast-700); }
