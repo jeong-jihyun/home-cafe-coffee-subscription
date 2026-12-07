@@ -57,21 +57,25 @@ export default async function Home() {
         <div className="collection-row">
           {COLLECTIONS.map((c) => (
             <Link key={c.id} href={`/subscription/new?type=curated&collection=${c.id}`} className="card collection-card">
-              <span className="collection-emoji" aria-hidden="true">{c.emoji}</span><strong>{c.title}</strong><span className="caption">{c.desc}</span>
+              <BeanImage file={c.img} label={c.title} className="collection-img" /><strong>{c.title}</strong><span className="caption">{c.desc}</span>
             </Link>
           ))}
         </div>
       </section>
 
       <section className="section">
-        <Link href="/origins" className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-          <span><strong className="h2">🌍 세계 산지 탐험</strong><br /><span className="caption">아프리카·중남미·아시아 {Object.keys(ORIGINS).length - 1}개 산지, {beans.length}종 원두 이야기</span></span><span aria-hidden="true">›</span>
+        <Link href="/origins" className="card origin-banner">
+          <BeanImage file="origins-map.jpg" label="세계 산지" className="origin-banner-img" />
+          <span><strong className="h2">세계 산지 탐험</strong><br /><span className="caption">아프리카·중남미·아시아 {Object.keys(ORIGINS).length - 1}개 산지, {beans.length}종 원두 이야기</span></span><span aria-hidden="true">›</span>
         </Link>
       </section>
 
       <section className="section">
         <div className="section-head"><h2 className="h2">추출 가이드</h2><Link className="caption" href="/guide">전체 ›</Link></div>
-        <div className="chips" style={{ marginTop: 0 }}>{GUIDES.map((g) => <Link key={g.slug} className="chip-btn" href={`/guide/${g.slug}`}>{g.method}</Link>)}</div>
+        <div className="collection-row">{GUIDES.map((g) => (
+          <Link key={g.slug} href={`/guide/${g.slug}`} className="card collection-card">
+            <BeanImage file={`guide-${g.slug}.jpg`} label={g.method} className="collection-img" /><strong>{g.method}</strong><span className="caption">{g.ratio} · {g.time}</span>
+          </Link>))}</div>
       </section>
 
       <section className="section">

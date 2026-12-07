@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GUIDES } from "@/data/guides";
+import BeanImage from "@/components/BeanImage";
 
 export const metadata = { title: "추출 가이드 · BEANLY" };
 
@@ -12,6 +13,7 @@ export default function GuidePage() {
         <ul className="guide-list">
           {GUIDES.map((g) => (
             <li key={g.slug}><Link href={`/guide/${g.slug}`} className="card guide-card">
+              <BeanImage file={`guide-${g.slug}.jpg`} label={g.method} className="collection-img" style={{ aspectRatio: "16/9" }} />
               <strong className="h2">{g.method}</strong>
               <span className="caption">{g.summary}</span>
               <span className="guide-meta"><span className="chip">{g.ratio}</span><span className="chip">{g.grind.split("(")[0]}</span><span className="chip">{g.time}</span></span>

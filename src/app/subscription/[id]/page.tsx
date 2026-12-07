@@ -28,7 +28,7 @@ export default async function SubDetail({ params, searchParams }: { params: Prom
   return (
     <main>
       <header className="topbar"><Link href="/subscription">‹ 나의 구독</Link></header>
-      <Manage sub={sub} beans={beans} picked={picked.map((b) => b.name)} price={pricing(picked, sub.grams, nextRound(sub), !!sub.next_free)} collectionTitle={col ? `${col.emoji} ${col.title}` : null} canGuarantee={canGuarantee(sub)}
+      <Manage sub={sub} beans={beans} picked={picked.map((b) => b.name)} price={pricing(picked, sub.grams, nextRound(sub), !!sub.next_free)} collectionTitle={col ? col.title : null} canGuarantee={canGuarantee(sub)}
         canChange={canChange(sub, today)} first={firstSelectable(today)} history={await events(sub.id!)} created={!!created} />
     </main>
   );

@@ -84,7 +84,7 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
             <p className="caption" style={{ marginBottom: 6 }}>스타일을 고르면 그 안에서 골라 드려요</p>
             <div className="chips" style={{ marginTop: 0, marginBottom: 10 }}>
               <button type="button" className="chip-btn" aria-pressed={!collection} onClick={() => setCollection(null)}>내 취향대로</button>
-              {COLLECTIONS.map((c) => <button key={c.id} type="button" className="chip-btn" aria-pressed={collection === c.id} onClick={() => setCollection(c.id)}>{c.emoji} {c.title}</button>)}
+              {COLLECTIONS.map((c) => <button key={c.id} type="button" className="chip-btn" aria-pressed={collection === c.id} onClick={() => setCollection(c.id)}>{c.title}</button>)}
             </div>
             <p>다음 회차 예상 원두: <strong>{picked[0]?.name ?? "지금 조건에 맞는 원두가 없어요"}</strong></p>
             <p className="caption">저장된 취향(산미 {profile.acidity}·바디 {profile.body}·쓴맛 {profile.bitter}, {profile.method}){ratings.some((r) => r.score >= 4) && "과 높게 평가한 원두"}를 기준으로, 회차마다 바뀔 수 있어요.{ratings.some((r) => r.score <= 2) && " 2점 이하로 평가한 원두는 빼요."}</p>
@@ -110,7 +110,7 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
       <section className="section">
         <h2 className="h2">3. 배송 구성</h2>
         <div className="card calc" style={{ marginBottom: 12 }}>
-          <p className="h2">☕ 얼마나 받으면 될까요?</p>
+          <p className="h2">얼마나 받으면 될까요?</p>
           <div className="calc-row">하루 <input className="input" type="number" min={1} max={10} value={cups} onChange={(e) => setCups(Math.max(1, Number(e.target.value) || 1))} aria-label="하루 잔 수" />잔 ×
             <input className="input" type="number" min={1} max={6} value={people} onChange={(e) => setPeople(Math.max(1, Number(e.target.value) || 1))} aria-label="마시는 사람 수" />명</div>
           {plan && <>
@@ -148,11 +148,11 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
           </dl>
           <p className="caption">배송 예정: {dates.map(fmtDate).join(" → ")}</p>
           <ul className="perks">
-            <li>☕ 로스팅 후 3일 이내 발송</li>
-            <li>📈 오래 구독할수록 할인: {TIERS.map((t) => t.label).join(" · ")}</li>
-            <li>🎁 {GIFT_AT.join("·")}회차에 {GIFT_NAME} 선물</li>
-            <li>🤝 첫 원두 보장: 첫 원두가 안 맞으면 다음 회차를 무료로 교환</li>
-            <li>📅 배송 {CHANGE_DEADLINE_DAYS}일 전까지 건너뛰기·구성 변경 가능, 일시정지·해지는 언제든</li>
+            <li>로스팅 후 3일 이내 발송</li>
+            <li>오래 구독할수록 할인: {TIERS.map((t) => t.label).join(" · ")}</li>
+            <li>{GIFT_AT.join("·")}회차에 {GIFT_NAME} 선물</li>
+            <li>첫 원두 보장: 첫 원두가 안 맞으면 다음 회차를 무료로 교환</li>
+            <li>배송 {CHANGE_DEADLINE_DAYS}일 전까지 건너뛰기·구성 변경 가능, 일시정지·해지는 언제든</li>
           </ul>
           <p className="caption">결제와 택배 발송은 아직 연동 전이라, 지금은 구독 신청만 저장돼요.</p>
         </div>

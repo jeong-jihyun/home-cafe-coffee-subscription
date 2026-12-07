@@ -38,7 +38,7 @@ export default function Manage({ sub, beans, picked, price, canChange, first, hi
         {sub.type === "curated" && <p className="caption">추천형: 회차마다 취향에 맞춰 바뀌어요. 위는 다음 회차 예상 원두예요.</p>}
         <p className="caption" style={{ marginTop: 4 }}>{sub.grams}g{picked.length > 1 ? "씩" : ""} · {sub.grind} · {sub.cycle}마다</p>
         <p style={{ marginTop: 4 }}>다음 {nextRound(sub)}회차 <strong>{won(price.total)}</strong> <span className="caption">({sub.next_free ? "첫 원두 보장으로 무료" : `구독 할인 ${Math.round(price.rate * 100)}%`}, 정가 {won(price.list)})</span></p>
-        {price.gift && <p className="caption" style={{ color: "var(--sage-500)" }}>🎁 {nextRound(sub)}회차 선물: {price.gift}</p>}
+        {price.gift && <p className="caption" style={{ color: "var(--sage-500)" }}>{nextRound(sub)}회차 선물: {price.gift}</p>}
         <div className="tier-table" style={{ marginTop: 8 }}>{TIERS.map((t, i) => { const nr = nextRound(sub); const on = nr >= t.from && (i === TIERS.length - 1 || nr < TIERS[i + 1].from); return <div key={t.from} className={on ? "on" : ""}>{t.label}</div>; })}</div>
       </section>
 

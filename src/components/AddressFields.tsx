@@ -52,7 +52,7 @@ export default function AddressFields({ value, onChange, consent, onConsent }: {
       <div className="addr-field">
         <span>주소</span>
         <button type="button" className="addr-pick" onClick={() => setOpen(true)}>
-          {value.addr1 ? <><span className="chip">{value.zipcode}</span> {value.addr1}</> : <span className="caption">🔍 주소 검색 (동 이름만 입력해도 돼요)</span>}
+          {value.addr1 ? <><span className="chip">{value.zipcode}</span> {value.addr1}</> : <span className="caption">주소 검색 (동 이름만 입력해도 돼요)</span>}
         </button>
         <input className="input" value={value.addr2} onChange={(e) => set("addr2", e.target.value)} placeholder="상세 주소 (동·호수)" aria-label="상세 주소" maxLength={100} />
       </div>

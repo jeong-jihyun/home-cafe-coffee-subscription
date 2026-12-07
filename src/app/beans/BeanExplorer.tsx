@@ -39,7 +39,7 @@ export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: s
 
   return (
     <main>
-      <header className="topbar"><h1 className="h1">원두 탐색</h1><Link className="caption" href="/origins">🌍 산지별로 보기 ›</Link></header>
+      <header className="topbar"><h1 className="h1">원두 탐색</h1><Link className="caption" href="/origins">산지별로 보기 ›</Link></header>
       <div className="section" style={{ marginTop: 0 }}>
         <input className="input" type="search" placeholder="원두명·원산지·향미 검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="원두 검색" />
         <div className="chips" role="group" aria-label="맛 필터">
