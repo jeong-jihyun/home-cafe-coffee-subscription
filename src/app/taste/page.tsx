@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CYCLES, METHODS, Profile, checkProfile } from "@/lib/engine";
 import { DEFAULT_PROFILE, loadProfile, saveProfile } from "@/lib/profile";
 import BeanImage from "@/components/BeanImage";
+import { syncProfile } from "@/app/actions";
 
 const STYLES = [
   { key: "bright", title: "산뜻한 산미", sub: "상큼하고 깔끔한 맛", img: "taste-bright.jpg", v: { acidity: 5, body: 2, bitter: 1 } },
@@ -37,6 +38,7 @@ export default function TastePage() {
     if (step < TOTAL) return setStep(step + 1);
     if (checkProfile(p).length) return;
     saveProfile(p);
+    syncProfile(p).catch(() => {});
     router.push("/taste/result");
   };
 

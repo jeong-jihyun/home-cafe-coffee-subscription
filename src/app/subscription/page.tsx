@@ -1,26 +1,53 @@
-"use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { currentUser } from "@/lib/session";
+import { listSubs } from "@/lib/store";
+import { demoBeans, todayKST } from "@/lib/demo";
+import { iso } from "@/lib/engine";
+import { TYPES, canChange } from "@/lib/subscription";
+import { STATUS_LABEL, fmtDate } from "@/lib/format";
 
-type Pick = { name: string; grams: number; grind: string; price: number };
+export const dynamic = "force-dynamic";
 
-export default function Page() {
-  const [pick, setPick] = useState<Pick | null>(null);
-  useEffect(() => { try { setPick(JSON.parse(localStorage.getItem("beanly.pick") ?? "null")); } catch {} }, []);
+export default async function SubscriptionPage() {
+  const user = await currentUser();
+  const today = iso(todayKST());
+  if (!user) {
+    return (
+      <main>
+        <header className="topbar"><h1 className="h1">나의 구독</h1></header>
+        <section className="section" style={{ marginTop: 0 }}>
+          <div className="card empty">
+            <p className="h2">로그인하면 구독을 신청하고 관리할 수 있어요</p>
+            <p className="caption">구독 할인 10% · 로스팅 후 3일 이내 발송 · 배송 2일 전까지 건너뛰기</p>
+            <Link className="btn btn-primary" href="/login?next=/subscription/new">로그인하고 구독 시작</Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+  const subs = await listSubs(user.id, today);
+  const names = Object.fromEntries(demoBeans().map((b) => [b.id, b.name]));
   return (
     <main>
-      <header className="topbar"><h1 className="h1">나의 구독</h1></header>
+      <header className="topbar"><h1 className="h1">나의 구독</h1><Link className="btn btn-primary" href="/subscription/new">+ 새 구독</Link></header>
       <section className="section" style={{ marginTop: 0 }}>
-        {pick ? (
-          <div className="card">
-            <p className="caption">담아 둔 원두</p>
-            <p className="h2">{pick.name}</p>
-            <p>{pick.grams}g · {pick.grind} · 1회 {pick.price.toLocaleString()}원</p>
-          </div>
+        {subs.length === 0 ? (
+          <div className="card empty"><p className="h2">아직 구독이 없어요</p><Link className="btn btn-ghost" href="/subscription/new">구독 만들기</Link></div>
         ) : (
-          <div className="card empty"><p className="h2">아직 담은 원두가 없어요</p><Link className="btn btn-ghost" href="/beans">원두 둘러보기</Link></div>
+          <ul className="sub-list">
+            {subs.map((s) => (
+              <li key={s.id}>
+                <Link href={`/subscription/${s.id}`} className="card sub-card" data-status={s.status}>
+                  <span className="caption">{TYPES[s.type]} · <b className={`st st-${s.status}`}>{STATUS_LABEL[s.status]}</b></span>
+                  <p className="h2">{s.type === "curated" ? "취향 맞춤 원두" : s.bean_ids.map((id) => names[id]).join(" + ")}</p>
+                  <p className="caption">{s.grams}g · {s.grind} · {s.cycle}마다</p>
+                  {s.status === "active" && <p>다음 배송 <strong>{fmtDate(s.next_date)}</strong>{!canChange(s, today) && <span className="caption"> · 이번 회차 변경 마감</span>}</p>}
+                  {s.status === "paused" && <p>{s.pause_until ? `${fmtDate(s.pause_until)}에 다시 시작` : "직접 재개할 때까지 쉬는 중"}</p>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
-        <p className="notice" style={{ margin: "16px 0 0" }}>로그인, 배송 주기(1·2·3·4주) 선택, 구독 신청·건너뛰기·일시정지는 4단계에서 만들어져요.</p>
       </section>
     </main>
   );

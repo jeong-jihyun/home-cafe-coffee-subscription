@@ -1,0 +1,97 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { auth, signIn, signOut } from "@/auth";
+import { demoBeans, todayKST } from "@/lib/demo";
+import { Profile, checkProfile, iso } from "@/lib/engine";
+import * as store from "@/lib/store";
+import * as S from "@/lib/subscription";
+
+export type Result = { ok: true; msg: string } | { ok: false; msg: string };
+
+async function uid(): Promise<number> {
+  const s = await auth();
+  const id = Number(s?.user?.id);
+  if (!id) throw new S.RuleError("STATE", "로그인이 필요해요");
+  return id;
+}
+const today = () => iso(todayKST());
+const fail = (e: unknown): Result => ({ ok: false, msg: e instanceof S.RuleError ? e.message : "처리하지 못했어요. 잠시 후 다시 시도해 주세요." });
+
+export async function login(provider: string, next: string) {
+  await signIn(provider, { redirectTo: next.startsWith("/") ? next : "/" });
+}
+export async function logout() {
+  await signOut({ redirectTo: "/" });
+}
+
+export async function syncProfile(local: Profile | null): Promise<Profile | null> {
+  try {
+    const id = await uid();
+    if (local && checkProfile(local).length === 0) { await store.saveProfile(id, local); return local; }
+    return await store.getProfile(id);
+  } catch { return null; }
+}
+
+const PHONE = /^01[016789]-?\d{3,4}-?\d{4}$/;
+function checkAddress(a: store.Address, consent: boolean): string[] {
+  const e: string[] = [];
+  if (!a.name?.trim()) e.push("받는 분 이름");
+  if (!PHONE.test(a.phone ?? "")) e.push("휴대폰 번호(010-0000-0000)");
+  if (!/^\d{5}$/.test(a.zipcode ?? "") || !a.addr1?.trim()) e.push("주소 검색");
+  if (!consent) e.push("개인정보 수집·이용 동의");
+  return e;
+}
+
+export async function saveAddress(a: store.Address, consent: boolean): Promise<Result> {
+  try {
+    const e = checkAddress(a, consent);
+    if (e.length) return { ok: false, msg: `확인해 주세요: ${e.join(", ")}` };
+    await store.saveAddress(await uid(), { ...a, name: a.name.trim(), addr2: a.addr2?.trim() ?? "" });
+    revalidatePath("/my");
+    return { ok: true, msg: "배송지를 저장했어요" };
+  } catch (e) { return fail(e); }
+}
+
+export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" | "grams" | "grind" | "cycle" | "next_date">, address: store.Address | null, consent: boolean): Promise<Result> {
+  let id: number;
+  try {
+    const user = await uid();
+    const t = today();
+    const s: S.Sub = { ...input, bean_ids: input.type === "curated" ? [] : input.bean_ids, status: "active", pause_until: null, next_date: S.weekday(input.next_date) };
+    const err = S.validate(s, demoBeans());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.next_date) || input.next_date < S.firstSelectable(t)) err.push(`첫 배송일은 ${S.firstSelectable(t)} 이후`);
+    const saved = await store.getAddress(user);
+    if (!saved) {
+      if (!address) err.push("배송지");
+      else { const e = checkAddress(address, consent); if (e.length) err.push(...e); else await store.saveAddress(user, address); }
+    }
+    if (err.length) return { ok: false, msg: `확인해 주세요: ${err.join(", ")}` };
+    id = await store.createSub(user, s);
+  } catch (e) { return fail(e); }
+  revalidatePath("/subscription");
+  redirect(`/subscription/${id}?created=1`);
+}
+
+type Op = { kind: "skip" } | { kind: "pause"; weeks: number | null } | { kind: "resume" } | { kind: "cancel" }
+  | { kind: "change"; patch: Partial<Pick<S.Sub, "bean_ids" | "grams" | "grind" | "cycle" | "next_date">> };
+const DONE: Record<Op["kind"], string> = { skip: "다음 배송을 건너뛰었어요", pause: "구독을 일시정지했어요", resume: "구독을 다시 시작했어요", cancel: "구독을 해지했어요", change: "구성을 변경했어요" };
+
+export async function updateSubscription(id: number, op: Op): Promise<Result> {
+  try {
+    const user = await uid();
+    const t = today();
+    const s = await store.getSub(user, id, t);
+    if (!s) return { ok: false, msg: "구독을 찾을 수 없어요" };
+    const after =
+      op.kind === "skip" ? S.skip(s, t)
+      : op.kind === "pause" ? S.pause(s, t, op.weeks)
+      : op.kind === "resume" ? S.resume(s, t)
+      : op.kind === "cancel" ? S.cancel(s)
+      : S.change(s, t, op.patch, demoBeans());
+    await store.write(s, after, op.kind);
+    revalidatePath(`/subscription/${id}`);
+    revalidatePath("/subscription");
+    return { ok: true, msg: DONE[op.kind] };
+  } catch (e) { return fail(e); }
+}
