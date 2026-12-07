@@ -468,3 +468,26 @@ details.group p { font-size: 13px; color: var(--cocoa-500); padding-bottom: 10px
 }
 @media (min-width: 1024px) { .guide-top { row-gap: 28px; } .guide-top + section { margin-top: 48px; } }
 @media (min-width: 1024px) { .guide-top { column-gap: 56px; } .guide-top .recipe { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px; max-width: 560px; } .guide-top .recipe > div { min-width: 0; } .guide-top .recipe dd { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* 구독·마이 위쪽 사진 띠 (왼쪽 밝은 벽에 제목) */
+.page-banner { display: grid; align-content: center; justify-items: start; gap: 6px; min-height: 200px; margin: 0 0 8px; padding: 28px var(--pad);
+  background-size: cover; background-position: 72% center; background-color: #e9dccd; position: relative; }
+.page-banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(248,243,236,.92) 0%, rgba(248,243,236,.7) 45%, rgba(248,243,236,0) 75%); }
+.page-banner > * { position: relative; max-width: 70%; }
+.page-banner .page-sub { display: block; font-size: 14px; color: var(--cocoa-500); }
+.page-banner .btn { margin-top: 6px; }
+.banner-sub { background-image: url(/images/banner-subscription.jpg); }
+.banner-my { background-image: url(/images/banner-my.jpg); }
+@media (min-width: 1024px) {
+  .page-banner { min-height: 0; aspect-ratio: 21/7; max-height: 440px; max-width: 1320px; margin: 24px auto 16px; border-radius: 8px; padding: 0 72px; background-position: center; overflow: hidden; }
+  .page-banner::before { background: linear-gradient(90deg, rgba(248,243,236,.6) 0%, rgba(248,243,236,0) 45%); }
+  .page-banner .h1 { font-size: 40px; line-height: 52px; font-weight: 600; }
+  .page-banner .page-sub { font-size: 17px; }
+  .page-banner > * { max-width: 46%; }
+}
+.page-banner .page-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.page-banner > .page-sub, .page-banner > .h1 { width: 100%; }
+@media (max-width: 1023px) {
+  .page-banner::before { background: linear-gradient(90deg, rgba(248,243,236,.95) 0%, rgba(248,243,236,.85) 55%, rgba(248,243,236,.2) 100%); }
+  .page-banner > * { max-width: 78%; }
+}

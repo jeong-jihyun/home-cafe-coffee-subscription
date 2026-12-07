@@ -2,6 +2,8 @@
 export const IMAGES = new Set<string>([
   "hero-home.jpg",
   "hero-wide.jpg",
+  "banner-subscription.jpg",
+  "banner-my.jpg",
   "origin-ethiopia.jpg",
   "origin-kenya.jpg",
   "origin-rwanda.jpg",
