@@ -8,6 +8,8 @@ import { Profile, checkProfile, iso } from "@/lib/engine";
 import * as store from "@/lib/store";
 import * as S from "@/lib/subscription";
 import { collectionById } from "@/data/collections";
+import * as billing from "@/lib/billing";
+import type { CardInput } from "@/lib/payment";
 
 export type Result = { ok: true; msg: string } | { ok: false; msg: string };
 
@@ -55,7 +57,7 @@ export async function saveAddress(a: store.Address, consent: boolean): Promise<R
   } catch (e) { return fail(e); }
 }
 
-export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" | "grams" | "grind" | "cycle" | "next_date" | "collection">, address: store.Address | null, consent: boolean): Promise<Result> {
+export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" | "grams" | "grind" | "cycle" | "next_date" | "collection">, address: store.Address | null, consent: boolean, card: CardInput | null = null): Promise<Result> {
   let id: number;
   try {
     const user = await uid();
@@ -69,6 +71,10 @@ export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" 
       else { const e = checkAddress(address, consent); if (e.length) err.push(...e); else await store.saveAddress(user, address); }
     }
     if (err.length) return { ok: false, msg: `확인해 주세요: ${err.join(", ")}` };
+    if (!(await billing.getPaymentMethod(user))) {
+      if (!card) return { ok: false, msg: "확인해 주세요: 결제 수단(테스트 카드)" };
+      await billing.registerCard(user, card);
+    }
     id = await store.createSub(user, s);
   } catch (e) { return fail(e); }
   revalidatePath("/subscription");
@@ -128,6 +134,40 @@ export async function saveBeanAction(b: AdminBean, isNew: boolean): Promise<Resu
     await upsertBean(clean);
     revalidatePath("/admin"); revalidatePath("/beans"); revalidatePath("/");
     return { ok: true, msg: isNew ? "원두를 등록했어요" : "저장했어요" };
+  } catch (e) { return fail(e); }
+}
+
+// ── 결제 수단(테스트 모드: 실제 결제 없음) ──
+export async function saveCard(card: CardInput): Promise<Result> {
+  try {
+    const m = await billing.registerCard(await uid(), card);
+    revalidatePath("/my");
+    return { ok: true, msg: `${m.label}를 등록했어요` };
+  } catch (e) { return fail(e); }
+}
+export async function deleteCard(): Promise<Result> {
+  try {
+    await billing.removeCard(await uid());
+    revalidatePath("/my");
+    return { ok: true, msg: "결제 수단을 지웠어요" };
+  } catch (e) { return fail(e); }
+}
+
+// ── 운영자: 회차 결제·송장 발급 / 환불 (테스트 모드) ──
+export async function processRoundAction(subId: number, carrier: string): Promise<Result> {
+  try {
+    await admin();
+    const r = await billing.processRound(subId, today(), carrier);
+    revalidatePath("/admin/rounds"); revalidatePath(`/subscription/${subId}`);
+    return { ok: r.ok, msg: r.msg };
+  } catch (e) { return fail(e); }
+}
+export async function refundRoundAction(subId: number, round: number): Promise<Result> {
+  try {
+    await admin();
+    const r = await billing.refundRound(subId, round);
+    revalidatePath("/admin/rounds"); revalidatePath(`/subscription/${subId}`);
+    return { ok: r.ok, msg: r.msg };
   } catch (e) { return fail(e); }
 }
 

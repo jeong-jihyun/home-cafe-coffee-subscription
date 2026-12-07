@@ -78,7 +78,7 @@ export default function Manage({ sub, beans, picked, price, canChange, first, hi
           ))}
         </ul>
       </section>
-      <p className="notice">결제와 택배 발송은 아직 연동 전이에요. 신청·변경 내용만 저장돼요.</p>
+      <p className="notice">테스트 모드: 결제·송장 기록은 남지만 실제 결제와 택배 발송은 일어나지 않아요.</p>
 
       {dlg && (
         <div className="modal-back" onClick={() => setDlg(null)}>

@@ -47,6 +47,15 @@ const SCHEMA = [
   `create table if not exists ratings (
      user_id int not null references users(id) on delete cascade, bean_id text not null, score int not null check (score between 1 and 5),
      note text not null default '', created_at timestamptz default now(), primary key (user_id, bean_id))`,
+  `create table if not exists payment_methods (
+     user_id int primary key references users(id) on delete cascade, provider text not null, label text not null, billing_key text not null, created_at timestamptz default now())`,
+  `create table if not exists payments (
+     id serial primary key, subscription_id int not null references subscriptions(id) on delete cascade, user_id int not null references users(id) on delete cascade,
+     round int not null, amount int not null, status text not null, provider text not null, tx_id text, message text not null default '',
+     created_at timestamptz default now(), updated_at timestamptz default now(), unique (subscription_id, round))`,
+  `create table if not exists shipments (
+     id serial primary key, subscription_id int not null references subscriptions(id) on delete cascade, round int not null,
+     carrier text not null, tracking_no text not null, shipped_at timestamptz not null default now(), unique (subscription_id, round))`,
 ];
 let ready: Promise<void> | null = null;
 function ensure() {

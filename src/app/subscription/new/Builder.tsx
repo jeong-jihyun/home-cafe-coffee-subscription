@@ -11,6 +11,7 @@ import type { Address } from "@/lib/store";
 import { createSubscription } from "@/app/actions";
 import AddressFields, { EMPTY_ADDRESS } from "@/components/AddressFields";
 import BeanImage from "@/components/BeanImage";
+import CardFields, { EMPTY_CARD } from "@/components/CardFields";
 import { beanImg } from "@/data/images";
 
 const GRAMS = [200, 400, 600, 1000];
@@ -20,7 +21,7 @@ const TYPE_DESC: Record<SubType, string> = {
   bundle: "한 번에 원두 2~3종을 함께 받아요",
 };
 
-export default function Builder({ beans, today, first, hasAddress, initialType, initialCollection, ratings }: { beans: Bean[]; today: string; first: string; hasAddress: boolean; initialType: SubType; initialCollection: string | null; ratings: RatingLite[] }) {
+export default function Builder({ beans, today, first, hasAddress, payLabel, initialType, initialCollection, ratings }: { beans: Bean[]; today: string; first: string; hasAddress: boolean; payLabel: string | null; initialType: SubType; initialCollection: string | null; ratings: RatingLite[] }) {
   const t = parseDate(today);
   const { profile } = useProfile();
   const [type, setType] = useState<SubType>(initialType);
@@ -34,6 +35,7 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
   const [date, setDate] = useState(first);
   const [addr, setAddr] = useState<Address>(EMPTY_ADDRESS);
   const [consent, setConsent] = useState(false);
+  const [card, setCard] = useState(EMPTY_CARD);
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
 
@@ -62,7 +64,7 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
 
   const submit = () => start(async () => {
     setMsg("");
-    const r = await createSubscription({ type, bean_ids: ids, grams, grind, cycle, next_date: date, collection }, hasAddress ? null : addr, consent);
+    const r = await createSubscription({ type, bean_ids: ids, grams, grind, cycle, next_date: date, collection }, hasAddress ? null : addr, consent, payLabel ? null : card);
     if (r && !r.ok) setMsg(r.msg);
   });
 
@@ -145,6 +147,16 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
       )}
 
       <section className="section">
+        <h2 className="h2">{hasAddress ? 4 : 5}. 결제 수단</h2>
+        <div className="card">
+          {payLabel
+            ? <p><strong>{payLabel}</strong><br /><span className="caption">등록된 결제 수단으로 회차마다 결제돼요(테스트 모드). 바꾸려면 마이에서 다시 등록해요.</span></p>
+            : <CardFields value={card} onChange={setCard} />}
+          <p className="caption" style={{ marginTop: 8 }}>회차 결제는 발송 준비 때(배송 2일 전쯤) 이뤄지고, 결제가 끝나면 송장번호가 생겨요.</p>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="card summary">
           <h2 className="h2">구독 요약</h2>
           <p>{TYPES[type]} · {picked.map((b) => b.name).join(" + ") || (type === "curated" ? "지금 조건(용량·재고)에 맞는 원두 없음" : "원두 미선택")} · {grams}g{picked.length > 1 ? "씩" : ""} · {grind} · {cycle}마다</p>
@@ -161,7 +173,7 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
             <li>첫 원두 보장: 첫 원두가 안 맞으면 다음 회차를 무료로 교환</li>
             <li>배송 {CHANGE_DEADLINE_DAYS}일 전까지 건너뛰기·구성 변경 가능, 일시정지·해지는 언제든</li>
           </ul>
-          <p className="caption">결제와 택배 발송은 아직 연동 전이라, 지금은 구독 신청만 저장돼요.</p>
+          <p className="caption">지금은 테스트 모드라 실제 결제·택배 발송은 일어나지 않아요.</p>
         </div>
         <button className="btn btn-primary btn-block" style={{ marginTop: 16 }} disabled={!needCount || pending} onClick={submit}>
           {pending ? "저장 중…" : "구독 신청하기"}

@@ -20,7 +20,7 @@ export default async function AdminPage() {
   const c = Object.fromEntries(counts.map((x) => [x.status, x.n]));
   return (
     <main>
-      <header className="topbar"><h1 className="h1">운영자</h1><Link className="btn btn-primary" href="/admin/beans/new">+ 원두 등록</Link></header>
+      <header className="topbar"><h1 className="h1">운영자</h1><span style={{ display: "flex", gap: 8 }}><Link className="btn btn-ghost" href="/admin/rounds">회차 결제·발송</Link><Link className="btn btn-primary" href="/admin/beans/new">+ 원두 등록</Link></span></header>
       <section className="section" style={{ marginTop: 0 }}>
         <div className="grid2">
           <div className="card"><p className="caption">진행 중 구독</p><p className="h1">{c.active ?? 0}</p></div>
@@ -35,7 +35,7 @@ export default async function AdminPage() {
             <table className="admin-table"><thead><tr><th>원두</th><th>필요 용량</th><th>배송 건수</th></tr></thead>
               <tbody>{plan.map((p) => <tr key={p.bean_id}><td>{name[p.bean_id] ?? p.bean_id}</td><td>{p.grams.toLocaleString()}g</td><td>{p.deliveries}건</td></tr>)}</tbody></table>
           )}
-          <p className="caption" style={{ marginTop: 8 }}>추천형은 회차마다 원두가 바뀌어 한 줄로 따로 셉니다. 결제·택배는 연동 전이라 신청 기준 수치예요.</p>
+          <p className="caption" style={{ marginTop: 8 }}>추천형은 회차마다 원두가 바뀌어 한 줄로 따로 셉니다. 결제·택배는 테스트 모드라 신청 기준 수치예요.</p>
         </div>
       </section>
 

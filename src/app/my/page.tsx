@@ -5,6 +5,8 @@ import { getBeans, myRatings } from "@/lib/beans";
 import { logout } from "@/app/actions";
 import MyAddress from "./MyAddress";
 import Withdraw from "./Withdraw";
+import MyCard from "./MyCard";
+import { getPaymentMethod } from "@/lib/billing";
 
 export const dynamic = "force-dynamic";
 const PROVIDER = { google: "구글", kakao: "카카오", naver: "네이버" } as Record<string, string>;
@@ -21,7 +23,7 @@ export default async function MyPage() {
       </main>
     );
   }
-  const [addr, profile, ratings, beans] = await Promise.all([getAddress(user.id), getProfile(user.id), myRatings(user.id), getBeans({ all: true })]);
+  const [addr, profile, ratings, beans, pay] = await Promise.all([getAddress(user.id), getProfile(user.id), myRatings(user.id), getBeans({ all: true }), getPaymentMethod(user.id)]);
   const beanName = Object.fromEntries(beans.map((b) => [b.id, b.name]));
   return (
     <main>
@@ -32,6 +34,10 @@ export default async function MyPage() {
           <p className="caption">{PROVIDER[user.provider] ?? ""} 계정으로 로그인 {user.email ? `· ${user.email}` : ""}</p>
           {user.admin && <Link className="btn btn-primary" style={{ marginTop: 12 }} href="/admin">운영자 화면 (원두·재고·로스팅 계획)</Link>}
         </div>
+      </section>
+      <section className="section" id="pay">
+        <div className="section-head"><h2 className="h2">결제 수단</h2><span className="test-badge">테스트 모드</span></div>
+        <MyCard label={pay?.label ?? null} />
       </section>
       <section className="section">
         <div className="section-head"><h2 className="h2">내 취향</h2><Link className="caption" href="/taste">다시 진단 ›</Link></div>
