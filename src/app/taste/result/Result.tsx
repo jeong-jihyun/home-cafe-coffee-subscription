@@ -7,6 +7,16 @@ import BeanImage from "@/components/BeanImage";
 import FreshnessBadge from "@/components/FreshnessBadge";
 import { guideByMethod } from "@/data/guides";
 
+// 제외 사유를 같은 이유끼리 묶는다(많은 순)
+function groupSkipped(skipped: [string, string][]): [string, string[]][] {
+  const m = new Map<string, string[]>();
+  for (const [n, why] of skipped) {
+    const key = why.startsWith("재고") ? "재고 부족" : why.includes("맞지 않음") ? why.replace("에 맞지 않음", " 추출에 맞지 않음") : why;
+    m.set(key, [...(m.get(key) ?? []), n]);
+  }
+  return [...m].sort((a, b) => b[1].length - a[1].length);
+}
+
 const START_AFTER_DAYS = 3; // 첫 배송 예정일 = 오늘 + 3일(예시, 운영 정책 확정 전)
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const fmt = (d: Date) => `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${WD[d.getUTCDay()]})`;
@@ -59,10 +69,16 @@ export default function Result({ beans, today }: { beans: Bean[]; today: string 
 
       {skipped.length > 0 && (
         <section className="section">
-          <h2 className="h2" style={{ marginBottom: 12 }}>추천에서 뺀 원두</h2>
-          <ul className="card skip-list">
-            {skipped.map(([n, why]) => <li key={n}><strong>{n}</strong><span className="caption">{why}</span></li>)}
-          </ul>
+          <h2 className="h2" style={{ marginBottom: 4 }}>추천에서 뺀 원두 {skipped.length}종</h2>
+          <p className="caption" style={{ marginBottom: 12 }}>이유별로 묶었어요. 눌러서 원두 이름을 볼 수 있어요.</p>
+          <div className="card">
+            {groupSkipped(skipped).map(([why, names]) => (
+              <details key={why} className="group">
+                <summary><span><strong>{why}</strong> <span className="caption">· {names.length}종</span></span></summary>
+                <p>{names.join(", ")}</p>
+              </details>
+            ))}
+          </div>
         </section>
       )}
 

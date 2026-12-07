@@ -20,7 +20,7 @@ function greeting() {
 export default async function Home() {
   const today = todayKST();
   const beans = await getBeans();
-  const popular = beans.filter((b) => age(b, today) >= 0 && age(b, today) <= 45);
+  const popular = beans.filter((b) => freshness(age(b, today)).startsWith("마시기") && b.stock_g >= 200).sort((a, b) => age(a, today) - age(b, today)).slice(0, 8); // 지금 마시기 좋은 것만, 최근 로스팅 순
 
   return (
     <main>
@@ -37,7 +37,7 @@ export default async function Home() {
 
       <section className="section">
         <div className="section-head">
-          <h2 className="h2">지금 즐기기 좋은 원두</h2>
+          <h2 className="h2">지금 마시기 좋은 원두</h2>
           <Link className="caption" href="/beans">더보기 ›</Link>
         </div>
         <div className="bean-row">

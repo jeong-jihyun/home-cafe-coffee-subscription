@@ -47,7 +47,7 @@ export default async function BeanDetail({ params }: { params: Promise<{ id: str
     <main>
       <header className="topbar"><Link href="/beans" aria-label="원두 탐색으로 돌아가기">‹ 원두 탐색</Link></header>
       <div className="detail-layout">
-      <div className="detail-media"><BeanImage file={beanImg(b.id)} label={`${b.name} · ${b.origin}`} className="detail-img" /></div>
+      <div className="detail-media"><BeanImage file={beanImg(b.id)} label={b.origin ?? b.name} className="detail-img" /></div>
       <div className="detail-body">
       <section className="section" style={{ marginTop: 20 }}>
         <h1 className="h1">{b.name}</h1>

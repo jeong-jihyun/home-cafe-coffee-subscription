@@ -53,6 +53,15 @@ export function checkProfile(p: Partial<Profile>): string[] {
 
 export const age = (b: Bean, today: Date) => Math.round((today.getTime() - parseDate(b.roasted).getTime()) / DAY);
 
+/** 신선도 짧은 표시(배지·한 줄 문구용) */
+export function shortFresh(label: string): string {
+  if (label.startsWith("마시기")) return "마시기 좋음";
+  if (label.startsWith("가스")) return "가스 빼는 중";
+  if (label.includes("주의")) return "신선도 주의";
+  if (label.includes("미래")) return "로스팅일 확인 필요";
+  return "판매 제외";
+}
+
 export function freshness(days: number): string {
   if (days < 0) return "오류(로스팅일이 미래)";
   if (days > STALE) return "제외(너무 오래됨)";
@@ -63,6 +72,9 @@ export function freshness(days: number): string {
 
 export const distance = (p: Profile, b: Bean) =>
   Math.abs(p.acidity - b.acidity) + Math.abs(p.body - b.body) + Math.abs(p.bitter - b.bitter);
+
+/** 취향 일치도(%): 세 맛 점수 차이 합(0~12)을 100~0%로 */
+export const matchPct = (dist: number) => Math.round((1 - dist / 12) * 100);
 
 export const priceFor = (b: Bean, grams: number) => b.price_per_200g * Math.ceil(grams / 200);
 
@@ -83,7 +95,7 @@ export function recommend(p: Profile, beans: Bean[], today: Date, n = 2): { recs
   cand.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const recs = cand.slice(0, n).map(([dist, d, b]) => ({
     name: b.name, bean: b, score: 15 - dist, match: dist, days: d, fresh: freshness(d), price: priceFor(b, p.grams),
-    reasons: [`취향 차이 ${dist}점(낮을수록 비슷)`, `${p.method}에 맞음`, `재고 충분(${b.stock_g}g)`, `로스팅 후 ${d}일 · ${freshness(d)}`],
+    reasons: [`취향 일치 ${matchPct(dist)}%`, `${p.method}에 맞음`, `재고 충분(${b.stock_g}g)`, `로스팅 후 ${d}일 · ${shortFresh(freshness(d))}`],
   }));
   return { recs, skipped };
 }

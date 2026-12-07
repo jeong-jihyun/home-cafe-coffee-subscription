@@ -23,6 +23,7 @@ describe("추천 엔진 (Python 테스트 이식)", () => {
   });
   it("신선도 라벨 경계", () => {
     expect(E.freshness(2).startsWith("가스")).toBe(true);
+    expect(E.shortFresh(E.freshness(2))).toBe("가스 빼는 중");
     expect(E.freshness(10)).toBe("마시기 좋음");
     expect(E.freshness(35)).toContain("주의");
     expect(E.freshness(60).startsWith("제외")).toBe(true);
