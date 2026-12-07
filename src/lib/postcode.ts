@@ -25,6 +25,7 @@ export function parsePost(xml: string): AddrResult {
     // 결과 없음은 오류가 아니라 0건으로 돌려준다.
     if (/없|NODATA/i.test(tag(header, "errMsg"))) return { ok: true, items: [], total: 0 };
     const err = unescape(tag(header, "errMsg"));
+    if (/입력하십시오|입력하세요|검색방법|입력방법/.test(err)) return { ok: false, items: [], total: 0, msg: "번지나 건물번호까지 함께 입력해 주세요. 예) 도마동 123 · 도마로 12 · 35345" };
     if (/서비스키|SERVICE.?KEY/i.test(err)) return { ok: false, items: [], total: 0, msg: "우편번호 API 키가 아직 승인되지 않았어요" };
     return { ok: false, items: [], total: 0, msg: err || "우편번호 검색에 실패했어요" };
   }

@@ -18,6 +18,9 @@ describe("우체국 우편번호", () => {
     expect(parsePost(`<NewAddressListResponse><cmmMsgHeader><successYN>N</successYN><returnCode>-99</returnCode><errMsg>검색결과가 없습니다.</errMsg></cmmMsgHeader></NewAddressListResponse>`))
       .toEqual({ ok: true, items: [], total: 0 });
   });
+  it("번지 없이 검색하면 짧은 안내", () => {
+    expect(parsePost(`<NewAddressListResponse><cmmMsgHeader><successYN>N</successYN><returnCode>-1</returnCode><errMsg>검색할 동명과 번지를 입력하십시오! * 검색(입력)방법: 세종로 81-3</errMsg></cmmMsgHeader></NewAddressListResponse>`).msg).toContain("번지나 건물번호");
+  });
   it("검색 구분 고르기", () => {
     expect(searchType("06236")).toBe("post");
     expect(searchType("테헤란로 152")).toBe("road");

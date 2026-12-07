@@ -29,10 +29,10 @@ function AddressSearch({ onPick, onClose }: { onPick: (j: AddrItem) => void; onC
       <div className="modal addr-modal" role="dialog" aria-modal="true" aria-label="주소 검색" onClick={(e) => e.stopPropagation()}>
         <div className="section-head" style={{ marginBottom: 0 }}><p className="h2">주소 검색</p><button className="caption" onClick={onClose}>닫기 ✕</button></div>
         <form className="addr-search" onSubmit={(e) => { e.preventDefault(); run(1); }}>
-          <input className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="도로명+번호, 동+번지, 우편번호" enterKeyHint="search" />
+          <input className="input" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="예) 도마동 123 · 테헤란로 152" enterKeyHint="search" />
           <button className="btn btn-primary" disabled={busy || q.trim().length < 2}>{busy ? "…" : "검색"}</button>
         </form>
-        {items.length === 0 && !msg && <p className="caption">예) 테헤란로 152 · 역삼동 737 · 06236</p>}
+        {items.length === 0 && !msg && <p className="caption">동 이름 + 번지, 도로명 + 건물번호, 또는 우편번호 5자리로 찾을 수 있어요.</p>}
         {msg && <p className="caption" role="status">{msg}</p>}
         <ul className="addr-list">
           {items.map((j, i) => (
