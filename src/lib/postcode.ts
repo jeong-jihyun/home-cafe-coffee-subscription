@@ -24,7 +24,9 @@ export function parsePost(xml: string): AddrResult {
   if (tag(header, "successYN") === "N" && code !== "00") {
     // 결과 없음은 오류가 아니라 0건으로 돌려준다.
     if (/없|NODATA/i.test(tag(header, "errMsg"))) return { ok: true, items: [], total: 0 };
-    return { ok: false, items: [], total: 0, msg: unescape(tag(header, "errMsg")) || "우편번호 검색에 실패했어요" };
+    const err = unescape(tag(header, "errMsg"));
+    if (/서비스키|SERVICE.?KEY/i.test(err)) return { ok: false, items: [], total: 0, msg: "우편번호 API 키가 아직 승인되지 않았어요" };
+    return { ok: false, items: [], total: 0, msg: err || "우편번호 검색에 실패했어요" };
   }
   const items = [...xml.matchAll(/<newAddressListAreaCd>([\s\S]*?)<\/newAddressListAreaCd>/g)].map(([, b]) => ({
     zipcode: tag(b, "zipNo"), road: unescape(tag(b, "rnAdres") || tag(b, "lnmAdres")), jibun: unescape(tag(b, "lnmAdres")),
@@ -43,6 +45,9 @@ export async function searchPost(q: string, page = 1, key = process.env.POST_API
   if (!key) return { ok: false, items: [], total: 0, msg: "주소 검색 준비 중이에요" };
   const keyword = cleanKeyword(q);
   if (keyword.length < 2) return { ok: false, items: [], total: 0, msg: "두 글자 이상 입력해 주세요" };
+  // data.go.kr의 Encoding 키(%가 들어 있음)를 넣어도 되도록 한 번 풀어서 쓴다.
+  if (key.includes("%")) { try { key = decodeURIComponent(key); } catch {} }
+  key = key.trim();
   const call = async (se: string) => {
     const url = `${ENDPOINT}?ServiceKey=${encodeURIComponent(key)}&searchSe=${se}&srchwrd=${encodeURIComponent(keyword)}&countPerPage=${PER_PAGE}&currentPage=${page}`;
     const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
