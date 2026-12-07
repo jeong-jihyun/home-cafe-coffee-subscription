@@ -4,7 +4,7 @@
 
 export const PAYMENT_MODE = "test" as const;
 
-export type CardInput = { number: string; expiry: string }; // expiry: MM/YY
+export type CardInput = { number: string; expiry: string; company?: string }; // expiry: MM/YY
 export type Registered = { ok: true; billingKey: string; label: string } | { ok: false; msg: string };
 export type Charged = { ok: true; txId: string } | { ok: false; msg: string };
 
@@ -37,7 +37,7 @@ export const testProvider: PaymentProvider = {
     const err = checkCard(card, now);
     if (err.length) return { ok: false, msg: `확인해 주세요: ${err.join(", ")}` };
     const last4 = digits(card.number).slice(-4);
-    return { ok: true, billingKey: `test_bk_${userId}_${last4}_${now.getTime().toString(36)}`, label: `테스트 카드 ****${last4}` };
+    return { ok: true, billingKey: `test_bk_${userId}_${last4}_${now.getTime().toString(36)}`, label: `${card.company ? `테스트 ${card.company.slice(0, 10)}` : "테스트 카드"} ****${last4}` };
   },
   charge(billingKey, amount, orderId) {
     if (!billingKey.startsWith("test_bk_")) return { ok: false, msg: "등록된 결제 수단이 없어요" };

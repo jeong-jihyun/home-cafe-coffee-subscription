@@ -102,3 +102,11 @@ export async function dueRounds(today: string, days = 3) {
        left join payment_methods pm on pm.user_id = s.user_id
       where s.status = 'active' and s.next_date >= $1::date and s.next_date <= ($1::date + $2::int) order by s.next_date, s.id`, [today, days]);
 }
+
+/** 배송 조회: 송장번호로 찾기(개인정보는 돌려주지 않음) */
+export async function findShipment(trackingNo: string): Promise<(Shipment & { subscription_id: number }) | null> {
+  const no = trackingNo.trim().toUpperCase();
+  if (!/^TEST-\d{8}$/.test(no)) return null;
+  const [r] = await q<Shipment & { subscription_id: number }>(`select subscription_id, round, carrier, tracking_no, shipped_at from shipments where tracking_no = $1`, [no]);
+  return r ? { ...r, shipped_at: new Date(r.shipped_at).toISOString() } : null;
+}

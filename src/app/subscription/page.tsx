@@ -42,7 +42,7 @@ export default async function SubscriptionPage() {
   const names = Object.fromEntries((await getBeans({ all: true })).map((b) => [b.id, b.name]));
   return (
     <main>
-      <header className="page-banner banner-sub"><h1 className="h1">나의 구독</h1><p className="page-sub">볶은 지 사흘 안의 원두가 정한 주기에 맞춰 도착해요</p>{subs.length > 0 && <Link className="btn btn-primary" href="/subscription/new">+ 새 구독</Link>}</header>
+      <header className="page-banner banner-sub"><h1 className="h1">나의 구독</h1><p className="page-sub">볶은 지 사흘 안의 원두가 정한 주기에 맞춰 도착해요 · <Link href="/track">배송 조회 ›</Link></p>{subs.length > 0 && <Link className="btn btn-primary" href="/subscription/new">+ 새 구독</Link>}</header>
       <section className="section" style={{ marginTop: 0 }}>
         {subs.length === 0 ? (
           <div className="card empty"><p className="h2">아직 구독이 없어요</p><p className="caption">원두 한 가지, 취향 맞춤, 여러 종 묶음 중 골라 시작할 수 있어요.</p><Link className="btn btn-primary" href="/subscription/new">새 구독 만들기</Link></div>

@@ -11,7 +11,7 @@ import type { Address } from "@/lib/store";
 import { createSubscription } from "@/app/actions";
 import AddressFields, { EMPTY_ADDRESS } from "@/components/AddressFields";
 import BeanImage from "@/components/BeanImage";
-import CardFields, { EMPTY_CARD } from "@/components/CardFields";
+import PayWindow from "@/components/PayWindow";
 import { beanImg } from "@/data/images";
 
 const GRAMS = [200, 400, 600, 1000];
@@ -35,7 +35,8 @@ export default function Builder({ beans, today, first, hasAddress, payLabel, ini
   const [date, setDate] = useState(first);
   const [addr, setAddr] = useState<Address>(EMPTY_ADDRESS);
   const [consent, setConsent] = useState(false);
-  const [card, setCard] = useState(EMPTY_CARD);
+  const [payName, setPayName] = useState(payLabel);
+  const [payOpen, setPayOpen] = useState(false);
   const [msg, setMsg] = useState("");
   const [pending, start] = useTransition();
 
@@ -64,7 +65,7 @@ export default function Builder({ beans, today, first, hasAddress, payLabel, ini
 
   const submit = () => start(async () => {
     setMsg("");
-    const r = await createSubscription({ type, bean_ids: ids, grams, grind, cycle, next_date: date, collection }, hasAddress ? null : addr, consent, payLabel ? null : card);
+    const r = await createSubscription({ type, bean_ids: ids, grams, grind, cycle, next_date: date, collection }, hasAddress ? null : addr, consent);
     if (r && !r.ok) setMsg(r.msg);
   });
 
@@ -149,9 +150,10 @@ export default function Builder({ beans, today, first, hasAddress, payLabel, ini
       <section className="section">
         <h2 className="h2">{hasAddress ? 4 : 5}. 결제 수단</h2>
         <div className="card">
-          {payLabel
-            ? <p><strong>{payLabel}</strong><br /><span className="caption">등록된 결제 수단으로 회차마다 결제돼요(테스트 모드). 바꾸려면 마이에서 다시 등록해요.</span></p>
-            : <CardFields value={card} onChange={setCard} />}
+          {payName
+            ? <div className="section-head"><span><strong>{payName}</strong><br /><span className="caption">회차마다 이 카드로 결제돼요(테스트 모드)</span></span><button type="button" className="btn btn-ghost" onClick={() => setPayOpen(true)}>변경</button></div>
+            : <><p className="test-badge">테스트 모드 · 실제로 결제되지 않아요</p><button type="button" className="btn btn-primary btn-block" style={{ marginTop: 10 }} onClick={() => setPayOpen(true)}>카드 등록(결제창 열기)</button></>}
+          {payOpen && <PayWindow onClose={() => setPayOpen(false)} onDone={(l) => { setPayName(l); setPayOpen(false); }} />}
           <p className="caption" style={{ marginTop: 8 }}>회차 결제는 발송 준비 때(배송 2일 전쯤) 이뤄지고, 결제가 끝나면 송장번호가 생겨요.</p>
         </div>
       </section>

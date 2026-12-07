@@ -53,7 +53,7 @@ export default async function SubDetail({ params, searchParams }: { params: Prom
                 {p.status === "failed" && <p className="caption ellipsis">{p.message} · 결제 수단을 바꾸면 다시 시도해요</p>}
                 {sh && t && (
                   <>
-                    <p className="caption ellipsis">{CARRIERS[sh.carrier] ?? sh.carrier} · 송장 {sh.tracking_no} · {t.status}</p>
+                    <div className="section-head" style={{ marginBottom: 0 }}><p className="caption ellipsis">{CARRIERS[sh.carrier] ?? sh.carrier} · 송장 {sh.tracking_no} · {t.status}</p><Link className="caption" style={{ flex: "none" }} href={`/track?no=${sh.tracking_no}`}>배송 조회 ›</Link></div>
                     <ol className="track">{t.events.map((e) => <li key={e.label} data-done={e.done}>{e.label}</li>)}</ol>
                   </>
                 )}
