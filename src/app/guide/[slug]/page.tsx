@@ -20,7 +20,8 @@ export default async function GuideDetail({ params }: { params: Promise<{ slug: 
   return (
     <main>
       <header className="topbar"><Link href="/guide">‹ 추출 가이드</Link></header>
-      <BeanImage file={`guide-${g.slug}.jpg`} label={g.method} className="detail-img" style={{ maxHeight: 320, aspectRatio: "16/9" }} />
+      <div className="guide-top">
+      <BeanImage file={`guide-${g.slug}.jpg`} label={g.method} className="detail-img guide-img" />
       <section className="section" style={{ marginTop: 20 }}>
         <h1 className="h1">{g.method}</h1>
         <p style={{ marginTop: 4 }}>{g.summary}</p>
@@ -32,6 +33,7 @@ export default async function GuideDetail({ params }: { params: Promise<{ slug: 
         <h2 className="h2" style={{ marginBottom: 8 }}>준비물</h2>
         <div className="chips" style={{ marginTop: 0 }}>{g.tools.map((t) => <span key={t} className="chip">{t}</span>)}</div>
       </section>
+      </div>
       <section className="section">
         <h2 className="h2" style={{ marginBottom: 12 }}>순서</h2>
         <ol className="steps">{g.steps.map((s, i) => <li key={i}><span className="step-no">{i + 1}</span><span>{s}</span></li>)}</ol>
