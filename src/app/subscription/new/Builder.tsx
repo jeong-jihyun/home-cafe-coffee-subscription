@@ -10,6 +10,8 @@ import { fmtDate, won } from "@/lib/format";
 import type { Address } from "@/lib/store";
 import { createSubscription } from "@/app/actions";
 import AddressFields, { EMPTY_ADDRESS } from "@/components/AddressFields";
+import BeanImage from "@/components/BeanImage";
+import { beanImg } from "@/data/images";
 
 const GRAMS = [200, 400, 600, 1000];
 const TYPE_DESC: Record<SubType, string> = {
@@ -97,8 +99,13 @@ export default function Builder({ beans, today, first, hasAddress, initialType, 
               return (
                 <li key={b.id}>
                   <button type="button" className="pick-opt" aria-pressed={on} disabled={!!off} onClick={() => toggle(b.id!)}>
-                    <span><strong>{b.name}</strong><br /><span className="caption">{b.notes?.join(" · ")} · {won(b.price_per_200g)}/200g</span></span>
-                    <span className="caption">{off ? `선택 불가: ${off}` : on ? "✓ 선택됨" : "선택"}</span>
+                    <BeanImage file={beanImg(b.id)} label={b.name} className="pick-img" />
+                    <span className="pick-text">
+                      <strong>{b.name}</strong>
+                      <span className="caption">{off ? `선택 불가: ${off}` : b.notes?.join(" · ")}</span>
+                      <span className="caption pick-price">{won(b.price_per_200g)} / 200g</span>
+                    </span>
+                    <span className="pick-state">{off ? "불가" : on ? "✓ 선택됨" : "선택"}</span>
                   </button>
                 </li>
               );
