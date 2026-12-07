@@ -45,7 +45,7 @@ export default function TastePage() {
   return (
     <main className="quiz-wrap">
       <aside className="quiz-aside">
-        <BeanImage file="hero-home.jpg" label="커피 취향 찾기" className="quiz-aside-img" />
+        <BeanImage file="taste-intro.jpg" label="커피 취향 찾기" className="quiz-aside-img" />
         <p className="h2">질문 4개면 충분해요</p>
         <ul className="quiz-gets">
           <li><strong>30가지 원두 순위</strong><span className="caption">내 취향과 몇 % 맞는지</span></li>

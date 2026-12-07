@@ -19,7 +19,7 @@ export default async function SubscriptionPage() {
       <main>
         <header className="topbar page-head"><h1 className="h1">원두 정기배송</h1><p className="page-sub">볶은 지 사흘 안의 원두를, 내가 정한 주기에 맞춰 집으로</p></header>
         <section className="section sub-landing">
-          <BeanImage file="col-latte.jpg" label="원두 정기배송" className="landing-img" />
+          <BeanImage file="sub-landing.jpg" label="원두 정기배송" className="landing-img" />
           <div className="landing-body">
             <ol className="how">
               <li><span className="how-no">01</span><strong>원두를 고르거나 맡기기</strong><span className="caption">한 가지를 계속, 취향 맞춤으로 매번 다르게, 2~3종 묶음 중 선택</span></li>

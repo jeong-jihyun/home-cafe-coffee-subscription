@@ -410,3 +410,8 @@ details.group p { font-size: 13px; color: var(--cocoa-500); padding-bottom: 10px
   .style-opt .caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .style-opt > span { min-width: 0; }
 }
+@media (min-width: 1024px) {
+  .hero { background: linear-gradient(90deg, rgba(47,33,28,.9) 0%, rgba(47,33,28,.6) 38%, rgba(47,33,28,0) 70%), url(/images/hero-wide.jpg) center/cover, #5a3a2a;
+    justify-content: center; min-height: 480px; aspect-ratio: 21/9; }
+}
+@media (min-width: 1024px) { .topbar .logo { display: none !important; } }
