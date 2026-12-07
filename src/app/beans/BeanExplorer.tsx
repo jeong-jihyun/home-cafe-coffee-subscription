@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Bean, METHODS, STALE, age, distance, freshness, matchPct, parseDate } from "@/lib/engine";
+import { Bean, METHODS, STALE, age, distance, enName, freshness, matchPct, parseDate } from "@/lib/engine";
 import { beanImg } from "@/data/images";
 import BeanImage from "@/components/BeanImage";
 import FreshnessBadge, { shortFresh } from "@/components/FreshnessBadge";
@@ -52,6 +52,7 @@ export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: s
           <BeanImage file={beanImg(b.id)} label={b.origin ?? b.name} />
           <div style={{ padding: "10px 2px 0" }}>
             <p style={{ fontWeight: 600 }}>{b.name}</p>
+            <p className="en-name">{enName(b.id)}</p>
             <p className="caption">{b.decaf ? "디카페인 · " : ""}{b.origin} · {b.notes?.join(", ")}</p>
             <p style={{ fontWeight: 700, marginTop: 4 }}>{b.price_per_200g.toLocaleString()}원 <span className="caption">/ 200g</span></p>
             <div style={{ marginTop: 6 }}>{out ? <span className="badge bad">✕ 선택 불가 · {out}</span> : <span className="badge-row"><FreshnessBadge label={freshness(d)} /><span className="match" title="취향 일치도">{matchPct(distance(BASE, b))}%</span></span>}</div>
@@ -65,7 +66,7 @@ export default function BeanExplorer({ beans, today }: { beans: Bean[]; today: s
 
   return (
     <main>
-      <header className="topbar"><h1 className="h1">원두 탐색</h1><Link className="caption" href="/origins">산지별로 보기 ›</Link></header>
+      <header className="topbar page-head"><h1 className="h1">원두 탐색</h1><p className="page-sub">세계 26개 산지에서 온 {beans.length}가지 원두, 내 취향과 얼마나 맞는지 함께 보여 드려요</p><Link className="caption" href="/origins">산지별로 보기 ›</Link></header>
       <div className="section" style={{ marginTop: 0 }}>
         <input className="input" type="search" placeholder="원두명·원산지·향미 검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="원두 검색" />
         <div className="chips" role="group" aria-label="맛 필터">

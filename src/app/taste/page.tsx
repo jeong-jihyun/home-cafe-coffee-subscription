@@ -43,7 +43,19 @@ export default function TastePage() {
   };
 
   return (
-    <main className="quiz">
+    <main className="quiz-wrap">
+      <aside className="quiz-aside">
+        <BeanImage file="hero-home.jpg" label="커피 취향 찾기" className="quiz-aside-img" />
+        <p className="h2">질문 4개면 충분해요</p>
+        <ul className="quiz-gets">
+          <li><strong>30가지 원두 순위</strong><span className="caption">내 취향과 몇 % 맞는지</span></li>
+          <li><strong>추천·제외 이유</strong><span className="caption">왜 골랐고 왜 뺐는지</span></li>
+          <li><strong>분쇄도와 레시피</strong><span className="caption">내 추출 도구에 맞춰</span></li>
+          <li><strong>알맞은 주기·용량</strong><span className="caption">마시는 양으로 계산</span></li>
+        </ul>
+        <p className="caption">결과는 이 기기에 저장되고, 로그인하면 계정에도 남아요.</p>
+      </aside>
+      <div className="quiz">
       <header className="topbar">
         {step > 1 ? <button onClick={() => setStep(step - 1)} aria-label="이전 단계">‹ 이전</button> : <span />}
         <span className="h2">커피 취향 찾기</span>
@@ -121,6 +133,7 @@ export default function TastePage() {
         </button>
         {!canNext && <p className="caption" style={{ marginTop: 8 }}>하나를 골라 주세요.</p>}
       </section>
+      </div>
     </main>
   );
 }

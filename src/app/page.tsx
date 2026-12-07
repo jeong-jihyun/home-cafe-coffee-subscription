@@ -7,7 +7,7 @@ import BeanImage from "@/components/BeanImage";
 import { beanImg } from "@/data/images";
 import { COLLECTIONS } from "@/data/collections";
 import { GUIDES } from "@/data/guides";
-import { ORIGINS } from "@/data/origins";
+import { ORIGINS, REGIONS } from "@/data/origins";
 import FreshnessBadge from "@/components/FreshnessBadge";
 
 export const dynamic = "force-dynamic";
@@ -67,12 +67,16 @@ export default async function Home() {
         <Link href="/origins" className="card origin-banner">
           <BeanImage file="origins-map.jpg" label="세계 산지" className="origin-banner-img" />
           <span className="one-col"><strong className="h2">세계 산지 탐험</strong><span className="caption">아프리카·중남미·아시아 {Object.keys(ORIGINS).length - 1}개 산지, {beans.length}종 원두</span></span>
+          <span className="region-cols">{REGIONS.map((r) => {
+            const names = Object.entries(ORIGINS).filter(([, o]) => o.region === r).map(([n]) => n);
+            return <span key={r} className="region-col"><strong>{r}</strong><span className="caption">{names.length}개 산지</span><span className="caption ellipsis">{names.slice(0, 4).join(" · ")}</span></span>;
+          })}</span>
         </Link>
       </section>
 
       <section className="section">
         <div className="section-head"><h2 className="h2">추출 가이드</h2><Link className="caption" href="/guide">전체 ›</Link></div>
-        <div className="collection-row">{GUIDES.map((g) => (
+        <div className="collection-row guide-row">{GUIDES.map((g) => (
           <Link key={g.slug} href={`/guide/${g.slug}`} className="card collection-card">
             <BeanImage file={`guide-${g.slug}.jpg`} label={g.method} className="collection-img" /><strong>{g.method}</strong><span className="caption">{g.ratio} · {g.time}</span>
           </Link>))}</div>

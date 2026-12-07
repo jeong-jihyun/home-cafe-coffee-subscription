@@ -10,7 +10,7 @@ export default async function OriginsPage() {
   const byOrigin = (o: string) => beans.filter((b) => b.origin === o);
   return (
     <main>
-      <header className="topbar"><h1 className="h1">산지 탐험</h1></header>
+      <header className="topbar page-head"><h1 className="h1">산지 탐험</h1></header>
       <section className="section" style={{ marginTop: 0 }}>
         <p className="caption">커피는 적도를 따라 띠처럼 이어진 “커피 벨트”에서 자라요. 산지마다 흙·고도·가공 방식이 달라 맛도 달라져요. 지역을 골라 둘러보세요.</p>
         <nav className="chips" aria-label="지역">{REGIONS.map((r) => <a key={r} className="chip-btn" href={`#${encodeURIComponent(r)}`}>{r}</a>)}</nav>

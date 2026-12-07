@@ -74,6 +74,9 @@ export const distance = (p: Profile, b: Bean) =>
   Math.abs(p.acidity - b.acidity) + Math.abs(p.body - b.body) + Math.abs(p.bitter - b.bitter);
 
 /** 취향 일치도(%): 세 맛 점수 차이 합(0~12)을 100~0%로 */
+/** 영문 표기(id에서 만든다: ethiopia-yirgacheffe → Ethiopia Yirgacheffe) */
+export const enName = (id = "") => id.split("-").map((w) => (w === "aa" || w === "png" ? w.toUpperCase() : w[0]?.toUpperCase() + w.slice(1))).join(" ");
+
 export const matchPct = (dist: number) => Math.round((1 - dist / 12) * 100);
 
 export const priceFor = (b: Bean, grams: number) => b.price_per_200g * Math.ceil(grams / 200);

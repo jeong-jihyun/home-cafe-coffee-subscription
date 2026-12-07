@@ -14,7 +14,7 @@ export default async function MyPage() {
   if (!user) {
     return (
       <main>
-        <header className="topbar"><h1 className="h1">마이</h1></header>
+        <header className="topbar page-head"><h1 className="h1">마이</h1></header>
         <section className="section" style={{ marginTop: 0 }}>
           <div className="card empty"><p className="h2">로그인이 필요해요</p><Link className="btn btn-primary" href="/login?next=/my">로그인</Link></div>
         </section>
@@ -25,7 +25,7 @@ export default async function MyPage() {
   const beanName = Object.fromEntries(beans.map((b) => [b.id, b.name]));
   return (
     <main>
-      <header className="topbar"><h1 className="h1">마이</h1></header>
+      <header className="topbar page-head"><h1 className="h1">마이</h1></header>
       <section className="section" style={{ marginTop: 0 }}>
         <div className="card">
           <p className="h2">{user.name}님 {user.admin && <span className="chip">운영자</span>}</p>

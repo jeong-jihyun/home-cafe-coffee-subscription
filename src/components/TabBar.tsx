@@ -14,7 +14,7 @@ export default function TabBar() {
   const path = usePathname();
   return (
     <nav className="tabbar" aria-label="주요 메뉴">
-      <span className="side-logo">BEANLY</span>
+      <Link href="/" className="side-logo">BEANLY</Link>
       {TABS.map((t) => {
         const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
         return (
@@ -24,6 +24,9 @@ export default function TabBar() {
           </Link>
         );
       })}
+      {/* PC 위쪽 메뉴에서만 보이는 바로가기 */}
+      <Link href="/origins" className="tab desk-only" aria-current={path.startsWith("/origins") ? "page" : undefined}>산지 탐험</Link>
+      <Link href="/guide" className="tab desk-only" aria-current={path.startsWith("/guide") ? "page" : undefined}>추출 가이드</Link>
     </nav>
   );
 }
