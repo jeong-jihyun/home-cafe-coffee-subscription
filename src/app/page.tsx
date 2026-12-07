@@ -66,7 +66,7 @@ export default async function Home() {
       <section className="section">
         <Link href="/origins" className="card origin-banner">
           <BeanImage file="origins-map.jpg" label="세계 산지" className="origin-banner-img" />
-          <span><strong className="h2">세계 산지 탐험</strong><br /><span className="caption">아프리카·중남미·아시아 {Object.keys(ORIGINS).length - 1}개 산지, {beans.length}종 원두 이야기</span></span><span aria-hidden="true">›</span>
+          <span className="one-col"><strong className="h2">세계 산지 탐험</strong><span className="caption">아프리카·중남미·아시아 {Object.keys(ORIGINS).length - 1}개 산지, {beans.length}종 원두</span></span>
         </Link>
       </section>
 

@@ -248,3 +248,25 @@ fieldset { border: 0; }
 .origin-list { list-style: none; display: grid; gap: 12px; }
 @media (min-width: 600px) { .origin-list { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1024px) { .origin-list { grid-template-columns: 1fr 1fr 1fr; } }
+
+/* 한 줄 표시: 길면 말줄임표(…). 여백은 그대로 둔다. */
+.ellipsis,
+.one-col > *,
+.collection-card > strong, .collection-card > .caption,
+.bean-mini p, .bean-card p,
+.guide-card > strong, .guide-card > .caption,
+.sub-card > *, .pick-opt > span > *, .pick-opt > .caption,
+.rec-card .caption, .rec-card .h2,
+.history li > *, .skip-list li > *,
+.addr-pick, .hero > span, .hero > strong,
+.section-head > *, .topbar > *,
+.admin-table td strong, .info-list dd {
+  display: block; min-width: 0; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.one-col { display: grid; min-width: 0; gap: 2px; }
+.origin-banner > *, .pick-opt > span, .history li, .skip-list li, .section-head, .topbar { min-width: 0; }
+.history li, .skip-list li { flex-wrap: nowrap; }
+.history li > :last-child, .skip-list li > :last-child, .section-head > :last-child { flex-shrink: 0; }
+.bean-mini, .bean-card, .collection-card, .guide-card, .sub-card, .rec-card > div { min-width: 0; overflow: hidden; }
+.info-list dd .badge { display: inline-flex; }
