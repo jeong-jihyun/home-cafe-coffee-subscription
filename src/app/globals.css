@@ -415,3 +415,17 @@ details.group p { font-size: 13px; color: var(--cocoa-500); padding-bottom: 10px
     justify-content: center; min-height: 480px; aspect-ratio: 21/9; }
 }
 @media (min-width: 1024px) { .topbar .logo { display: none !important; } }
+
+/* 산지 탐험: 사진 카드 */
+.origin-card { padding: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
+.origin-img { width: 100%; aspect-ratio: 4/3; border-radius: 0; background: linear-gradient(145deg, #a8b59b, #7a5a45); color: #fff; }
+.origin-body { padding: 14px 16px 16px; display: grid; gap: 2px; min-width: 0; }
+.origin-taste { color: var(--roast-700); font-weight: 600; }
+.origin-story { font-size: 14px; line-height: 22px; margin-top: 6px; color: var(--espresso-900); }
+.origin-beans { margin-top: 10px; flex-wrap: nowrap; overflow-x: auto; }
+.origin-beans .chip-btn { flex: none; }
+@media (min-width: 1024px) {
+  .origin-card { border: 1px solid var(--line-200) !important; background: #fff !important; border-radius: 8px; }
+  .origin-img { border-radius: 0; }
+  .origin-body { padding: 20px 22px 22px; }
+}

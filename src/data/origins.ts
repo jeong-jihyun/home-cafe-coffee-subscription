@@ -36,3 +36,11 @@ export const ORIGINS: Record<string, Origin> = {
 };
 
 export const REGIONS: Region[] = ["아프리카·중동", "중남미", "아시아·태평양"];
+
+/** 산지 사진 파일 이름(public/images/origin-<slug>.jpg, 4:3) */
+export const ORIGIN_SLUG: Record<string, string> = {
+  에티오피아: "ethiopia", 케냐: "kenya", 르완다: "rwanda", 부룬디: "burundi", 탄자니아: "tanzania", 우간다: "uganda", 예멘: "yemen",
+  브라질: "brazil", 콜롬비아: "colombia", 과테말라: "guatemala", 코스타리카: "costa-rica", 엘살바도르: "el-salvador", 파나마: "panama",
+  온두라스: "honduras", 니카라과: "nicaragua", 페루: "peru", 멕시코: "mexico", 볼리비아: "bolivia", 에콰도르: "ecuador", 자메이카: "jamaica",
+  인도네시아: "indonesia", 베트남: "vietnam", 인도: "india", 파푸아뉴기니: "papua-new-guinea", 중국: "china", 하와이: "hawaii",
+};
