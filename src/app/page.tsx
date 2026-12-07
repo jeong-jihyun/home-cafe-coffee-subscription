@@ -5,6 +5,9 @@ import { todayKST } from "@/lib/demo";
 import { getBeans } from "@/lib/beans";
 import BeanImage from "@/components/BeanImage";
 import { beanImg } from "@/data/images";
+import { COLLECTIONS } from "@/data/collections";
+import { GUIDES } from "@/data/guides";
+import { ORIGINS } from "@/data/origins";
 import FreshnessBadge from "@/components/FreshnessBadge";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +50,28 @@ export default async function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2 className="h2">스타일별 구독</h2><span className="caption">회차마다 취향에 맞춰 골라 드려요</span></div>
+        <div className="collection-row">
+          {COLLECTIONS.map((c) => (
+            <Link key={c.id} href={`/subscription/new?type=curated&collection=${c.id}`} className="card collection-card">
+              <span className="collection-emoji" aria-hidden="true">{c.emoji}</span><strong>{c.title}</strong><span className="caption">{c.desc}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <Link href="/origins" className="card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <span><strong className="h2">🌍 세계 산지 탐험</strong><br /><span className="caption">아프리카·중남미·아시아 {Object.keys(ORIGINS).length - 1}개 산지, {beans.length}종 원두 이야기</span></span><span aria-hidden="true">›</span>
+        </Link>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2 className="h2">추출 가이드</h2><Link className="caption" href="/guide">전체 ›</Link></div>
+        <div className="chips" style={{ marginTop: 0 }}>{GUIDES.map((g) => <Link key={g.slug} className="chip-btn" href={`/guide/${g.slug}`}>{g.method}</Link>)}</div>
       </section>
 
       <section className="section">

@@ -6,7 +6,8 @@ import { todayKST } from "@/lib/demo";
 import { getBeans, myRatings } from "@/lib/beans";
 import { iso } from "@/lib/engine";
 import { DEFAULT_PROFILE } from "@/lib/profile";
-import { beansFor, canChange, firstSelectable, pricing } from "@/lib/subscription";
+import { beansFor, canChange, canGuarantee, firstSelectable, nextRound, pricing } from "@/lib/subscription";
+import { collectionById } from "@/data/collections";
 import Manage from "./Manage";
 
 export const dynamic = "force-dynamic";
@@ -20,13 +21,14 @@ export default async function SubDetail({ params, searchParams }: { params: Prom
   const sub = await getSub(user.id, Number(id), today); // 남의 구독이면 null
   if (!sub) notFound();
   const beans = await getBeans();
-  const disliked = (await myRatings(user.id)).filter((r) => r.score <= 2).map((r) => r.bean_id);
+  const ratings = await myRatings(user.id);
+  const col = collectionById(sub.collection);
   const profile = (await getProfile(user.id)) ?? DEFAULT_PROFILE;
-  const picked = beansFor(sub, beans, profile, today, disliked);
+  const picked = beansFor(sub, beans, profile, today, ratings, col?.match);
   return (
     <main>
       <header className="topbar"><Link href="/subscription">‹ 나의 구독</Link></header>
-      <Manage sub={sub} beans={beans} picked={picked.map((b) => b.name)} price={pricing(picked, sub.grams)}
+      <Manage sub={sub} beans={beans} picked={picked.map((b) => b.name)} price={pricing(picked, sub.grams, nextRound(sub), !!sub.next_free)} collectionTitle={col ? `${col.emoji} ${col.title}` : null} canGuarantee={canGuarantee(sub)}
         canChange={canChange(sub, today)} first={firstSelectable(today)} history={await events(sub.id!)} created={!!created} />
     </main>
   );

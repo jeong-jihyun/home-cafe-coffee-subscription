@@ -2,7 +2,9 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { Bean, CYCLES, METHODS, STALE, age, freshness, parseDate } from "@/lib/engine";
 import { useProfile } from "@/lib/profile";
-import { CHANGE_DEADLINE_DAYS, DISCOUNT, Sub, SubType, TYPES, beansFor, pricing, weekday } from "@/lib/subscription";
+import { CHANGE_DEADLINE_DAYS, RatingLite, Sub, SubType, TIERS, GIFT_AT, GIFT_NAME, TYPES, beansFor, pricing, weekday } from "@/lib/subscription";
+import { COLLECTIONS, collectionById } from "@/data/collections";
+import { GRAMS_PER_CUP, suggestPlan } from "@/lib/consumption";
 import { schedule } from "@/lib/engine";
 import { fmtDate, won } from "@/lib/format";
 import type { Address } from "@/lib/store";
@@ -16,10 +18,13 @@ const TYPE_DESC: Record<SubType, string> = {
   bundle: "한 번에 원두 2~3종을 함께 받아요",
 };
 
-export default function Builder({ beans, today, first, hasAddress }: { beans: Bean[]; today: string; first: string; hasAddress: boolean }) {
+export default function Builder({ beans, today, first, hasAddress, initialType, initialCollection, ratings }: { beans: Bean[]; today: string; first: string; hasAddress: boolean; initialType: SubType; initialCollection: string | null; ratings: RatingLite[] }) {
   const t = parseDate(today);
   const { profile } = useProfile();
-  const [type, setType] = useState<SubType>("fixed");
+  const [type, setType] = useState<SubType>(initialType);
+  const [collection, setCollection] = useState<string | null>(initialCollection);
+  const [cups, setCups] = useState(1);
+  const [people, setPeople] = useState(1);
   const [ids, setIds] = useState<string[]>([]);
   const [grams, setGrams] = useState(200);
   const [grind, setGrind] = useState("홀빈");
@@ -45,15 +50,17 @@ export default function Builder({ beans, today, first, hasAddress }: { beans: Be
   };
   const changeType = (k: SubType) => { setType(k); setIds((x) => (k === "fixed" ? x.slice(0, 1) : k === "curated" ? [] : x)); };
 
-  const draft: Sub = { type, bean_ids: ids, grams, grind, cycle, next_date: weekday(date || first), status: "active", pause_until: null };
-  const picked = useMemo(() => beansFor(draft, beans, profile, today), [type, ids.join(), grams, cycle, profile, beans, today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const draft: Sub = { type, bean_ids: ids, grams, grind, cycle, next_date: weekday(date || first), status: "active", pause_until: null, collection };
+  const col = collectionById(collection);
+  const picked = useMemo(() => beansFor(draft, beans, profile, today, ratings, col?.match), [type, ids.join(), grams, cycle, profile, beans, today, collection]); // eslint-disable-line react-hooks/exhaustive-deps
+  const plan = suggestPlan(cups, profile.method in GRAMS_PER_CUP ? profile.method : "핸드드립", people);
   const price = pricing(picked, grams);
   const dates = schedule({ cycle }, draft.next_date).map((d) => d.toISOString().slice(0, 10));
   const needCount = type === "fixed" ? ids.length === 1 : type === "bundle" ? ids.length >= 2 : picked.length === 1;
 
   const submit = () => start(async () => {
     setMsg("");
-    const r = await createSubscription({ type, bean_ids: ids, grams, grind, cycle, next_date: date }, hasAddress ? null : addr, consent);
+    const r = await createSubscription({ type, bean_ids: ids, grams, grind, cycle, next_date: date, collection }, hasAddress ? null : addr, consent);
     if (r && !r.ok) setMsg(r.msg);
   });
 
@@ -74,8 +81,13 @@ export default function Builder({ beans, today, first, hasAddress }: { beans: Be
         <h2 className="h2">2. 원두 {type === "bundle" && <span className="caption">({ids.length}/3, 2종 이상)</span>}</h2>
         {type === "curated" ? (
           <div className="card">
+            <p className="caption" style={{ marginBottom: 6 }}>스타일을 고르면 그 안에서 골라 드려요</p>
+            <div className="chips" style={{ marginTop: 0, marginBottom: 10 }}>
+              <button type="button" className="chip-btn" aria-pressed={!collection} onClick={() => setCollection(null)}>내 취향대로</button>
+              {COLLECTIONS.map((c) => <button key={c.id} type="button" className="chip-btn" aria-pressed={collection === c.id} onClick={() => setCollection(c.id)}>{c.emoji} {c.title}</button>)}
+            </div>
             <p>다음 회차 예상 원두: <strong>{picked[0]?.name ?? "지금 조건에 맞는 원두가 없어요"}</strong></p>
-            <p className="caption">저장된 취향(산미 {profile.acidity}·바디 {profile.body}·쓴맛 {profile.bitter}, {profile.method}) 기준이며, 로스팅 상황에 따라 회차마다 바뀔 수 있어요.</p>
+            <p className="caption">저장된 취향(산미 {profile.acidity}·바디 {profile.body}·쓴맛 {profile.bitter}, {profile.method}){ratings.some((r) => r.score >= 4) && "과 높게 평가한 원두"}를 기준으로, 회차마다 바뀔 수 있어요.{ratings.some((r) => r.score <= 2) && " 2점 이하로 평가한 원두는 빼요."}</p>
           </div>
         ) : (
           <ul className="pick-list">
@@ -97,6 +109,16 @@ export default function Builder({ beans, today, first, hasAddress }: { beans: Be
 
       <section className="section">
         <h2 className="h2">3. 배송 구성</h2>
+        <div className="card calc" style={{ marginBottom: 12 }}>
+          <p className="h2">☕ 얼마나 받으면 될까요?</p>
+          <div className="calc-row">하루 <input className="input" type="number" min={1} max={10} value={cups} onChange={(e) => setCups(Math.max(1, Number(e.target.value) || 1))} aria-label="하루 잔 수" />잔 ×
+            <input className="input" type="number" min={1} max={6} value={people} onChange={(e) => setPeople(Math.max(1, Number(e.target.value) || 1))} aria-label="마시는 사람 수" />명</div>
+          {plan && <>
+            <p>1주에 약 <strong>{plan.weeklyUse}g</strong> 마셔요 → <strong>{plan.cycleWeeks}주마다 {plan.grams}g</strong> 추천</p>
+            <p className="caption">{plan.note} 원두는 개봉 후 2~3주 안에 마시는 게 가장 맛있어요.</p>
+            <button type="button" className="btn btn-ghost" onClick={() => { setGrams(plan.grams); setCycle(`${plan.cycleWeeks}주`); }}>이대로 적용</button>
+          </>}
+        </div>
         <div className="card form-rows">
           <label>용량{type === "bundle" ? " (원두 1종당)" : ""}<select value={grams} onChange={(e) => setGrams(Number(e.target.value))}>{GRAMS.map((g) => <option key={g} value={g}>{g}g</option>)}</select></label>
           <label>분쇄<select value={grind} onChange={(e) => setGrind(e.target.value)}><option value="홀빈">홀빈(원두 그대로)</option>{Object.keys(METHODS).map((m) => <option key={m} value={m}>{m}용 · {METHODS[m]}</option>)}</select></label>
@@ -118,15 +140,18 @@ export default function Builder({ beans, today, first, hasAddress }: { beans: Be
       <section className="section">
         <div className="card summary">
           <h2 className="h2">구독 요약</h2>
-          <p>{TYPES[type]} · {picked.map((b) => b.name).join(" + ") || "원두 미선택"} · {grams}g{picked.length > 1 ? "씩" : ""} · {grind} · {cycle}마다</p>
+          <p>{TYPES[type]} · {picked.map((b) => b.name).join(" + ") || (type === "curated" ? "지금 조건(용량·재고)에 맞는 원두 없음" : "원두 미선택")} · {grams}g{picked.length > 1 ? "씩" : ""} · {grind} · {cycle}마다</p>
           <dl>
             <div><dt>정가</dt><dd>{won(price.list)}</dd></div>
-            <div><dt>구독 할인 {DISCOUNT * 100}%</dt><dd>-{won(price.discount)}</dd></div>
+            <div><dt>구독 할인 {Math.round(price.rate * 100)}% (1회차)</dt><dd>-{won(price.discount)}</dd></div>
             <div className="total"><dt>1회 예상 금액</dt><dd>{won(price.total)}</dd></div>
           </dl>
           <p className="caption">배송 예정: {dates.map(fmtDate).join(" → ")}</p>
           <ul className="perks">
             <li>☕ 로스팅 후 3일 이내 발송</li>
+            <li>📈 오래 구독할수록 할인: {TIERS.map((t) => t.label).join(" · ")}</li>
+            <li>🎁 {GIFT_AT.join("·")}회차에 {GIFT_NAME} 선물</li>
+            <li>🤝 첫 원두 보장: 첫 원두가 안 맞으면 다음 회차를 무료로 교환</li>
             <li>📅 배송 {CHANGE_DEADLINE_DAYS}일 전까지 건너뛰기·구성 변경 가능, 일시정지·해지는 언제든</li>
           </ul>
           <p className="caption">결제와 택배 발송은 아직 연동 전이라, 지금은 구독 신청만 저장돼요.</p>

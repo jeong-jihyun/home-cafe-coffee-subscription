@@ -9,7 +9,7 @@
 ```
 npm install
 npm run dev     # http://localhost:3000
-npm test        # 추천 엔진 11개 + 구독 규칙 7개
+npm test        # 추천 엔진·구독 규칙·계산기 등
 TEST_DATABASE_URL=postgres://...localhost.../beanly npm test   # + DB 저장소 시험 4개(로컬 Postgres)
 ```
 
@@ -20,7 +20,7 @@ TEST_DATABASE_URL=postgres://...localhost.../beanly npm test   # + DB 저장소 
 | 2 | 홈·원두 탐색·원두 상세 | 완료 |
 | 3 | 취향 진단(퀴즈)·추천 결과 | 완료 |
 | 4 | 구글·카카오·네이버 로그인·구독 신청/관리 | 완료(로그인 키 등록 대기) |
-| 5 | 마이·커피 평가·운영자 원두/재고 관리 | 예정 |
+| 5 | 커피 평가·운영자 화면·벤치마킹 콘텐츠(원두 30종·산지·추출 가이드·컬렉션·회차 혜택·계산기) | 완료 |
 | 6 | PC 화면 정리·점검·오픈 | 예정 |
 
 ## 업무 규칙 (기존 Python 엔진과 동일)

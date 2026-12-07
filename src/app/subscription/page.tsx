@@ -5,6 +5,7 @@ import { todayKST } from "@/lib/demo";
 import { getBeans } from "@/lib/beans";
 import { iso } from "@/lib/engine";
 import { TYPES, canChange } from "@/lib/subscription";
+import { collectionById } from "@/data/collections";
 import { STATUS_LABEL, fmtDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default async function SubscriptionPage() {
               <li key={s.id}>
                 <Link href={`/subscription/${s.id}`} className="card sub-card" data-status={s.status}>
                   <span className="caption">{TYPES[s.type]} · <b className={`st st-${s.status}`}>{STATUS_LABEL[s.status]}</b></span>
-                  <p className="h2">{s.type === "curated" ? "취향 맞춤 원두" : s.bean_ids.map((id) => names[id]).join(" + ")}</p>
+                  <p className="h2">{s.type === "curated" ? (collectionById(s.collection) ? `${collectionById(s.collection)!.emoji} ${collectionById(s.collection)!.title}` : "취향 맞춤 원두") : s.bean_ids.map((id) => names[id]).join(" + ")}</p>
                   <p className="caption">{s.grams}g · {s.grind} · {s.cycle}마다</p>
                   {s.status === "active" && <p>다음 배송 <strong>{fmtDate(s.next_date)}</strong>{!canChange(s, today) && <span className="caption"> · 이번 회차 변경 마감</span>}</p>}
                   {s.status === "paused" && <p>{s.pause_until ? `${fmtDate(s.pause_until)}에 다시 시작` : "직접 재개할 때까지 쉬는 중"}</p>}

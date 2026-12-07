@@ -11,9 +11,9 @@ describe.skipIf(!url)("원두·평가 저장소(로컬 DB)", () => {
     await q("truncate users restart identity cascade"); await q("truncate beans, ratings");
     [{ id: uid }] = await q<{ id: number }>(`insert into users (provider, provider_id, name) values ('google','1','운영자') returning id`);
   });
-  it("처음 조회 때 샘플 6종이 들어간다", async () => {
+  it("처음 조회 때 샘플 30종이 들어간다", async () => {
     const beans = await B.getBeans();
-    expect(beans.length).toBe(6);
+    expect(beans.length).toBe(30);
     expect(beans[0].roasted).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
   it("등록·수정·숨김", async () => {

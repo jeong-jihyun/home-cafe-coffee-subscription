@@ -5,6 +5,7 @@ import { useProfile } from "@/lib/profile";
 import { beanImg } from "@/data/images";
 import BeanImage from "@/components/BeanImage";
 import FreshnessBadge from "@/components/FreshnessBadge";
+import { guideByMethod } from "@/data/guides";
 
 const START_AFTER_DAYS = 3; // 첫 배송 예정일 = 오늘 + 3일(예시, 운영 정책 확정 전)
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
@@ -70,7 +71,7 @@ export default function Result({ beans, today }: { beans: Bean[]; today: string 
         <div className="card">
           <ol className="dates">{dates.map((d, i) => <li key={iso(d)}><span className="caption">{i + 1}회차</span> {fmt(d)}</li>)}</ol>
           <p className="caption" style={{ marginTop: 8 }}>주말이면 다음 월요일로 미뤄요. 공휴일은 아직 반영하지 않았어요. 첫 배송일(오늘+{START_AFTER_DAYS}일)은 예시예요.</p>
-          <p className="caption" style={{ marginTop: 4 }}>{grindNote(p.method)}</p>
+          <p className="caption" style={{ marginTop: 4 }}>{grindNote(p.method)} <Link href={`/guide/${guideByMethod(p.method)?.slug ?? ""}`} style={{ textDecoration: "underline" }}>{p.method} 레시피 보기</Link></p>
         </div>
       </section>
 

@@ -5,6 +5,8 @@ import { getBean, beanStats, myRatings } from "@/lib/beans";
 import { currentUser } from "@/lib/session";
 import { hasDb } from "@/lib/db";
 import RateBean from "./RateBean";
+import { ORIGINS } from "@/data/origins";
+import { guideByMethod } from "@/data/guides";
 import { STALE, age, freshness } from "@/lib/engine";
 import { beanImg } from "@/data/images";
 import BeanImage from "@/components/BeanImage";
@@ -56,6 +58,19 @@ export default async function BeanDetail({ params }: { params: Promise<{ id: str
           <div><dt>로스팅일</dt><dd>{b.roasted} (로스팅 후 {d}일) <FreshnessBadge label={freshness(d)} /></dd></div>
           <div><dt>추출 방식</dt><dd>{b.methods.join(", ")}</dd></div>
         </dl>
+      </section>
+
+      {ORIGINS[b.origin ?? ""] && <section className="section">
+        <h2 className="h2" style={{ marginBottom: 12 }}>산지 이야기 · {b.origin}</h2>
+        <div className="card">
+          <p>{ORIGINS[b.origin!].story}</p>
+          {b.origin !== "블렌드" && <p className="caption" style={{ marginTop: 8 }}>재배 고도 {ORIGINS[b.origin!].altitude} · 수확 {ORIGINS[b.origin!].harvest} · {b.process} 가공</p>}
+        </div>
+      </section>}
+
+      <section className="section">
+        <h2 className="h2" style={{ marginBottom: 12 }}>이렇게 내려 보세요</h2>
+        <div className="chips" style={{ marginTop: 0 }}>{b.methods.map((m) => { const g = guideByMethod(m); return g ? <Link key={m} className="chip-btn" href={`/guide/${g.slug}`}>{m} 레시피 ›</Link> : null; })}</div>
       </section>
 
       <section className="section">

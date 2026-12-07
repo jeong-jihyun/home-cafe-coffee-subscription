@@ -3,7 +3,7 @@ import * as S from "./subscription";
 import { Bean, Profile, parseDate } from "./engine";
 import beansJson from "../data/beans.json";
 
-const B = beansJson as Bean[];
+const B = (beansJson as Bean[]).slice(0, 6);
 const T = "2026-11-11"; // 수요일
 const base: S.Sub = { type: "fixed", bean_ids: ["colombia-supremo"], grams: 200, grind: "홀빈", cycle: "2주", next_date: "2026-11-20", status: "active", pause_until: null };
 const P: Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
@@ -18,7 +18,10 @@ describe("구독 규칙", () => {
   });
   it("구독 할인 10%, 묶음은 합산", () => {
     const two = S.beansFor({ ...base, type: "bundle", bean_ids: ["colombia-supremo", "brazil-dark"] }, B, P, T);
-    expect(S.pricing(two, 200)).toEqual({ list: 19000, discount: 1900, total: 17100 });
+    expect(S.pricing(two, 200)).toMatchObject({ list: 19000, discount: 1900, total: 17100, gift: null });
+    expect(S.pricing(two, 200, 4)).toMatchObject({ discount: 2280, rate: 0.12, gift: "드립백 샘플 3종" });
+    expect(S.pricing(two, 200, 9).rate).toBe(0.15);
+    expect(S.pricing(two, 200, 2, true).total).toBe(0);
   });
   it("추천형은 취향 1순위 원두", () => {
     expect(S.beansFor({ ...base, type: "curated", bean_ids: [] }, B, P, T)[0].id).toBe("ethiopia-yirgacheffe");
@@ -52,6 +55,36 @@ describe("구독 규칙", () => {
 describe("평가 반영", () => {
   it("2점 이하로 평가한 원두는 추천형에서 뺀다", () => {
     const s: S.Sub = { ...base, type: "curated", bean_ids: [] };
-    expect(S.beansFor(s, B, P, T, ["ethiopia-yirgacheffe"])[0].id).not.toBe("ethiopia-yirgacheffe");
+    expect(S.beansFor(s, B, P, T, [{ bean_id: "ethiopia-yirgacheffe", score: 2 }])[0].id).not.toBe("ethiopia-yirgacheffe");
+  });
+});
+
+describe("벤치마킹 기능", () => {
+  it("배송일이 지나면 회차가 쌓이고 무료 회차는 끝난다", () => {
+    const s = S.settle({ ...base, next_date: "2026-10-30", deliveries: 0, next_free: true }, T);
+    expect(s.deliveries).toBe(1);
+    expect(s.next_free).toBe(false);
+  });
+  it("첫 원두 보장: 1회차 받은 뒤 한 번만", () => {
+    const one = { ...base, deliveries: 1 };
+    const g = S.guarantee(one, T, ["brazil-dark"], B);
+    expect(g).toMatchObject({ bean_ids: ["brazil-dark"], next_free: true });
+    expect(() => S.guarantee(g, T, ["kenya-aa"], B)).toThrow(/한 번만/);
+    expect(() => S.guarantee({ ...base, deliveries: 0 }, T, ["brazil-dark"], B)).toThrow();
+  });
+  it("평가 반영: 높게 준 원두 쪽으로 취향 이동", () => {
+    const p = S.personalize(P, [{ bean_id: "brazil-dark", score: 5 }], B); // 산1 바5 쓴5
+    expect(p).toMatchObject({ acidity: 3, body: 4, bitter: 4 }); // (4+1)/2→3(반올림 2.5→3), (2+5)/2→4, (2+5)/2→4
+  });
+  it("컬렉션 안에서만 고른다", () => {
+    const pick = S.beansFor({ ...base, type: "curated", bean_ids: [] }, B, { ...P, method: "에스프레소" }, T, [], (b) => b.body >= 4);
+    expect(pick[0].id).toBe("brazil-dark");
+  });
+});
+
+describe("컬렉션 추출 방식", () => {
+  it("내 추출 방식에 맞는 원두가 없어도 컬렉션 안에서 찾는다", () => {
+    const pick = S.beansFor({ ...base, type: "curated", bean_ids: [], grams: 600 }, B, P, T, [], (b) => b.body >= 4);
+    expect(pick[0]?.id).toBe("brazil-dark");
   });
 });

@@ -33,6 +33,9 @@ const SCHEMA = [
      next_date date not null, status text not null default 'active', pause_until date,
      created_at timestamptz default now(), updated_at timestamptz default now())`,
   `create index if not exists subscriptions_user on subscriptions(user_id)`,
+  `alter table subscriptions add column if not exists collection text`,
+  `alter table subscriptions add column if not exists deliveries int not null default 0`,
+  `alter table subscriptions add column if not exists next_free boolean not null default false`,
   `create table if not exists subscription_events (
      id serial primary key, subscription_id int not null references subscriptions(id) on delete cascade,
      event_type text not null, before_json jsonb, after_json jsonb, created_at timestamptz default now())`,

@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
 import { Bean, CYCLES, METHODS, schedule } from "@/lib/engine";
-import { CHANGE_DEADLINE_DAYS, DISCOUNT, PAUSE_WEEKS, Sub, TYPES } from "@/lib/subscription";
+import { CHANGE_DEADLINE_DAYS, PAUSE_WEEKS, Sub, TIERS, TYPES, nextRound } from "@/lib/subscription";
 import { STATUS_LABEL, fmtDate, won } from "@/lib/format";
 import type { SubEvent } from "@/lib/store";
 import { updateSubscription } from "@/app/actions";
 
-const EV: Record<string, string> = { create: "구독 신청", skip: "건너뛰기", pause: "일시정지", resume: "재개", cancel: "해지", change: "구성 변경", auto: "자동 정리(배송일 지남·일시정지 종료)" };
-type Dialog = null | "skip" | "pause" | "cancel" | "change";
+const EV: Record<string, string> = { guarantee: "첫 원두 보장(다음 회차 무료 교환)", create: "구독 신청", skip: "건너뛰기", pause: "일시정지", resume: "재개", cancel: "해지", change: "구성 변경", auto: "자동 정리(배송일 지남·일시정지 종료)" };
+type Dialog = null | "skip" | "pause" | "cancel" | "change" | "guarantee";
 
-export default function Manage({ sub, beans, picked, price, canChange, first, history, created }: {
-  sub: Sub; beans: Bean[]; picked: string[]; price: { list: number; discount: number; total: number };
+export default function Manage({ sub, beans, picked, price, canChange, first, history, created, collectionTitle, canGuarantee }: {
+  sub: Sub; beans: Bean[]; picked: string[]; price: { list: number; discount: number; total: number; rate: number; gift: string | null };
+  collectionTitle: string | null; canGuarantee: boolean;
   canChange: boolean; first: string; history: SubEvent[]; created: boolean;
 }) {
   const [dlg, setDlg] = useState<Dialog>(null);
@@ -32,10 +33,13 @@ export default function Manage({ sub, beans, picked, price, canChange, first, hi
   return (
     <>
       <section className="section" style={{ marginTop: 0 }}>
-        <span className="caption">{TYPES[sub.type]} · <b className={`st st-${sub.status}`}>{STATUS_LABEL[sub.status]}</b></span>
+        <span className="caption">{TYPES[sub.type]}{collectionTitle && ` · ${collectionTitle}`} · <b className={`st st-${sub.status}`}>{STATUS_LABEL[sub.status]}</b></span>
         <h1 className="h1">{picked.join(" + ") || "지금 조건에 맞는 원두가 없어요"}</h1>
         {sub.type === "curated" && <p className="caption">추천형: 회차마다 취향에 맞춰 바뀌어요. 위는 다음 회차 예상 원두예요.</p>}
-        <p className="caption" style={{ marginTop: 4 }}>{sub.grams}g{picked.length > 1 ? "씩" : ""} · {sub.grind} · {sub.cycle}마다 · 1회 {won(price.total)} (구독 할인 {DISCOUNT * 100}% 적용, 정가 {won(price.list)})</p>
+        <p className="caption" style={{ marginTop: 4 }}>{sub.grams}g{picked.length > 1 ? "씩" : ""} · {sub.grind} · {sub.cycle}마다</p>
+        <p style={{ marginTop: 4 }}>다음 {nextRound(sub)}회차 <strong>{won(price.total)}</strong> <span className="caption">({sub.next_free ? "첫 원두 보장으로 무료" : `구독 할인 ${Math.round(price.rate * 100)}%`}, 정가 {won(price.list)})</span></p>
+        {price.gift && <p className="caption" style={{ color: "var(--sage-500)" }}>🎁 {nextRound(sub)}회차 선물: {price.gift}</p>}
+        <div className="tier-table" style={{ marginTop: 8 }}>{TIERS.map((t, i) => { const nr = nextRound(sub); const on = nr >= t.from && (i === TIERS.length - 1 || nr < TIERS[i + 1].from); return <div key={t.from} className={on ? "on" : ""}>{t.label}</div>; })}</div>
       </section>
 
       <section className="section">
@@ -60,6 +64,7 @@ export default function Manage({ sub, beans, picked, price, canChange, first, hi
               <button className="btn btn-ghost" onClick={() => setDlg("pause")}>일시정지</button>
             </>}
             {sub.status === "paused" && <button className="btn btn-primary" disabled={pending} onClick={() => run({ kind: "resume" })}>지금 다시 시작</button>}
+            {canGuarantee && <button className="btn btn-primary" onClick={() => setDlg("guarantee")}>첫 원두가 안 맞아요</button>}
             <button className="btn btn-ghost danger" onClick={() => setDlg("cancel")}>구독 해지</button>
           </div>
         </section>
@@ -91,6 +96,15 @@ export default function Manage({ sub, beans, picked, price, canChange, first, hi
               </div>
               <p className="caption">{weeks ? `${weeks}주 뒤 자동으로 다시 배송돼요.` : "‘지금 다시 시작’을 누를 때까지 배송하지 않아요."}</p>
               <button className="btn btn-primary btn-block" disabled={pending} onClick={() => run({ kind: "pause", weeks })}>일시정지</button>
+            </>}
+            {dlg === "guarantee" && <>
+              <p className="h2">첫 원두 보장</p>
+              <p className="caption">첫 원두가 입맛에 맞지 않았다면 다음 회차를 무료로 바꿔 드려요. 구독마다 한 번 쓸 수 있어요.</p>
+              {sub.type !== "curated" ? <span className="chips" style={{ marginTop: 0 }}>{beans.map((b) => {
+                const on = form.bean_ids.includes(b.id!);
+                return <button key={b.id} type="button" className="chip-btn" aria-pressed={on} onClick={() => setForm((f) => ({ ...f, bean_ids: sub.type === "fixed" ? [b.id!] : on ? f.bean_ids.filter((x) => x !== b.id) : [...f.bean_ids, b.id!].slice(0, 3) }))}>{b.name}</button>;
+              })}</span> : <p className="caption">추천형은 다음 회차에 다른 원두로 골라 드려요. 원두를 평가해 두면 더 잘 맞춰 드려요.</p>}
+              <button className="btn btn-primary btn-block" disabled={pending} onClick={() => run({ kind: "guarantee", bean_ids: form.bean_ids })}>다음 회차 무료로 바꾸기</button>
             </>}
             {dlg === "cancel" && <>
               <p className="h2">구독을 해지할까요?</p>

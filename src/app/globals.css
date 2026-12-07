@@ -222,3 +222,26 @@ fieldset { border: 0; }
 .check-row { display: flex; flex-wrap: wrap; gap: 8px 14px; font-weight: 400; }
 .check-row label { display: flex !important; gap: 6px; align-items: center; font-weight: 400 !important; }
 .check-row input { width: 18px; height: 18px; accent-color: var(--roast-700); }
+.guide-list { list-style: none; display: grid; gap: 12px; }
+.guide-card { display: grid; gap: 4px; }
+.guide-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.recipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.recipe div { background: var(--cream-50); border: 1px solid var(--line-200); border-radius: 14px; padding: 10px; }
+.recipe dt { font-size: 12px; color: var(--cocoa-500); } .recipe dd { font-weight: 700; font-size: 14px; line-height: 20px; }
+.steps { list-style: none; display: grid; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.step-no { width: 28px; height: 28px; border-radius: 50%; background: var(--roast-700); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.tips { padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.collection-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+.collection-card { flex: 0 0 150px; display: grid; gap: 4px; align-content: start; scroll-snap-align: start; }
+.collection-emoji { font-size: 26px; }
+.tier-table { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tier-table div { border: 1px solid var(--line-200); border-radius: 12px; padding: 8px; font-size: 12px; text-align: center; background: #fff; }
+.tier-table div.on { border: 2px solid var(--roast-700); background: #f8ece2; font-weight: 700; }
+.calc { display: grid; gap: 10px; background: #f3e9df; }
+.calc-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.calc-row input { width: 72px; }
+@media (min-width: 600px) { .guide-list { grid-template-columns: 1fr 1fr; } .recipe { grid-template-columns: repeat(6, 1fr); } .collection-row { display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; } .collection-card { flex: none; } }
+.origin-list { list-style: none; display: grid; gap: 12px; }
+@media (min-width: 600px) { .origin-list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .origin-list { grid-template-columns: 1fr 1fr 1fr; } }

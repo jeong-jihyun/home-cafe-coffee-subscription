@@ -7,6 +7,7 @@ import { AdminBean, checkBean, getBean, getBeans, rateBean, upsertBean } from "@
 import { Profile, checkProfile, iso } from "@/lib/engine";
 import * as store from "@/lib/store";
 import * as S from "@/lib/subscription";
+import { collectionById } from "@/data/collections";
 
 export type Result = { ok: true; msg: string } | { ok: false; msg: string };
 
@@ -54,12 +55,12 @@ export async function saveAddress(a: store.Address, consent: boolean): Promise<R
   } catch (e) { return fail(e); }
 }
 
-export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" | "grams" | "grind" | "cycle" | "next_date">, address: store.Address | null, consent: boolean): Promise<Result> {
+export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" | "grams" | "grind" | "cycle" | "next_date" | "collection">, address: store.Address | null, consent: boolean): Promise<Result> {
   let id: number;
   try {
     const user = await uid();
     const t = today();
-    const s: S.Sub = { ...input, bean_ids: input.type === "curated" ? [] : input.bean_ids, status: "active", pause_until: null, next_date: S.weekday(input.next_date) };
+    const s: S.Sub = { ...input, collection: input.type === "curated" && collectionById(input.collection) ? input.collection : null, bean_ids: input.type === "curated" ? [] : input.bean_ids, status: "active", pause_until: null, next_date: S.weekday(input.next_date) };
     const err = S.validate(s, await getBeans());
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.next_date) || input.next_date < S.firstSelectable(t)) err.push(`첫 배송일은 ${S.firstSelectable(t)} 이후`);
     const saved = await store.getAddress(user);
@@ -74,9 +75,9 @@ export async function createSubscription(input: Pick<S.Sub, "type" | "bean_ids" 
   redirect(`/subscription/${id}?created=1`);
 }
 
-type Op = { kind: "skip" } | { kind: "pause"; weeks: number | null } | { kind: "resume" } | { kind: "cancel" }
+type Op = { kind: "guarantee"; bean_ids: string[] } | { kind: "skip" } | { kind: "pause"; weeks: number | null } | { kind: "resume" } | { kind: "cancel" }
   | { kind: "change"; patch: Partial<Pick<S.Sub, "bean_ids" | "grams" | "grind" | "cycle" | "next_date">> };
-const DONE: Record<Op["kind"], string> = { skip: "다음 배송을 건너뛰었어요", pause: "구독을 일시정지했어요", resume: "구독을 다시 시작했어요", cancel: "구독을 해지했어요", change: "구성을 변경했어요" };
+const DONE: Record<Op["kind"], string> = { guarantee: "다음 회차를 무료로 바꿔 드릴게요", skip: "다음 배송을 건너뛰었어요", pause: "구독을 일시정지했어요", resume: "구독을 다시 시작했어요", cancel: "구독을 해지했어요", change: "구성을 변경했어요" };
 
 export async function updateSubscription(id: number, op: Op): Promise<Result> {
   try {
@@ -89,6 +90,7 @@ export async function updateSubscription(id: number, op: Op): Promise<Result> {
       : op.kind === "pause" ? S.pause(s, t, op.weeks)
       : op.kind === "resume" ? S.resume(s, t)
       : op.kind === "cancel" ? S.cancel(s)
+      : op.kind === "guarantee" ? S.guarantee(s, t, op.bean_ids, await getBeans())
       : S.change(s, t, op.patch, await getBeans());
     await store.write(s, after, op.kind);
     revalidatePath(`/subscription/${id}`);

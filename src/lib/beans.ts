@@ -10,9 +10,9 @@ const COLS = `id, name, origin, region, process, roaster, notes, description as 
 let seeded: Promise<void> | null = null;
 function seed() {
   if (!seeded) seeded = (async () => {
-    const [{ n }] = await q<{ n: number }>(`select count(*)::int as n from beans`);
-    if (n > 0) return;
-    for (const b of demoBeans(todayKST())) await upsertBean({ ...b, active: true });
+    // 샘플 원두 중 아직 없는 것만 넣는다(운영자가 고친 원두는 건드리지 않음)
+    const have = new Set((await q<{ id: string }>(`select id from beans`)).map((r) => r.id));
+    for (const b of demoBeans(todayKST())) if (!have.has(b.id!)) await upsertBean({ ...b, active: true });
   })().catch((e) => { seeded = null; throw e; });
   return seeded;
 }

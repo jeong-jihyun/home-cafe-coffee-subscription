@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import * as E from "./engine";
 import beansJson from "../data/beans.json";
 
-const B = beansJson as E.Bean[];
+const B = (beansJson as E.Bean[]).slice(0, 6); // 기존 Python 시험과 같은 6종
 const P: E.Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
 const T = E.parseDate("2026-11-11");
 const names = (r: E.Rec[]) => r.map((x) => x.name);
