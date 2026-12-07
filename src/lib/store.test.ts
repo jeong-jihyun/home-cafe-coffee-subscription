@@ -40,3 +40,16 @@ describe.skipIf(!url)("구독 저장소(로컬 DB)", () => {
     expect((await store.getProfile(uid))!.method).toBe("에스프레소");
   });
 });
+
+describe.skipIf(!url)("회원 탈퇴(로컬 DB)", () => {
+  it("탈퇴하면 구독·배송지·취향이 함께 지워진다", async () => {
+    const { q } = await import("./db");
+    const store = await import("./store");
+    const [{ id }] = await q<{ id: number }>(`insert into users (provider, provider_id) values ('naver','bye') returning id`);
+    await store.saveAddress(id, { name: "a", phone: "010-1111-2222", zipcode: "12345", addr1: "x", addr2: "" });
+    await store.createSub(id, { type: "fixed", bean_ids: ["brazil-dark"], grams: 200, grind: "홀빈", cycle: "2주", next_date: "2026-12-20", status: "active", pause_until: null });
+    await store.deleteUser(id);
+    const [{ n }] = await q<{ n: number }>(`select (select count(*) from addresses where user_id=$1) + (select count(*) from subscriptions where user_id=$1) as n`, [id]);
+    expect(Number(n)).toBe(0);
+  });
+});

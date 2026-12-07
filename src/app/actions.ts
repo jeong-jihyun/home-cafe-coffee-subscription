@@ -130,3 +130,13 @@ export async function saveBeanAction(b: AdminBean, isNew: boolean): Promise<Resu
     return { ok: true, msg: isNew ? "원두를 등록했어요" : "저장했어요" };
   } catch (e) { return fail(e); }
 }
+
+// ── 회원 탈퇴: 계정과 취향·배송지·구독·이력·평가를 모두 지운다(복구 불가) ──
+export async function deleteAccount(confirmText: string): Promise<Result> {
+  try {
+    if (confirmText.trim() !== "탈퇴") return { ok: false, msg: "확인란에 '탈퇴'를 입력해 주세요" };
+    await store.deleteUser(await uid());
+  } catch (e) { return fail(e); }
+  await signOut({ redirectTo: "/?bye=1" });
+  return { ok: true, msg: "탈퇴했어요" };
+}

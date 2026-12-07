@@ -6,6 +6,11 @@ import BeanImage from "@/components/BeanImage";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const g = guideBySlug((await params).slug);
+  return g ? { title: `${g.method} 레시피`, description: `${g.summary} · ${g.ratio}, ${g.grind}, ${g.temp}, ${g.time}` } : {};
+}
+
 export default async function GuideDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const g = guideBySlug(slug);

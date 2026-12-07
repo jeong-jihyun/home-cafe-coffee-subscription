@@ -69,3 +69,8 @@ export async function events(subId: number): Promise<SubEvent[]> {
   const rows = await q<SubEvent>(`select event_type, before_json, after_json, created_at from subscription_events where subscription_id = $1 order by id desc limit 30`, [subId]);
   return rows.map((r) => ({ ...r, created_at: new Date(r.created_at).toISOString() }));
 }
+
+/** 회원 탈퇴: users를 지우면 profiles·addresses·subscriptions(+events)·ratings가 함께 지워진다(on delete cascade). */
+export async function deleteUser(uid: number) {
+  await q(`delete from users where id = $1`, [uid]);
+}

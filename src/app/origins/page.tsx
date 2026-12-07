@@ -3,7 +3,7 @@ import { ORIGINS, REGIONS } from "@/data/origins";
 import { getBeans } from "@/lib/beans";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "산지 탐험 · BEANLY" };
+export const metadata = { title: "세계 산지 탐험" };
 
 export default async function OriginsPage() {
   const beans = await getBeans();

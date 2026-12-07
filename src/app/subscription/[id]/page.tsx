@@ -4,8 +4,7 @@ import { currentUser } from "@/lib/session";
 import { events, getProfile, getSub } from "@/lib/store";
 import { todayKST } from "@/lib/demo";
 import { getBeans, myRatings } from "@/lib/beans";
-import { iso } from "@/lib/engine";
-import { DEFAULT_PROFILE } from "@/lib/profile";
+import { DEFAULT_PROFILE, checkProfile, iso } from "@/lib/engine";
 import { beansFor, canChange, canGuarantee, firstSelectable, nextRound, pricing } from "@/lib/subscription";
 import { collectionById } from "@/data/collections";
 import Manage from "./Manage";
@@ -23,7 +22,8 @@ export default async function SubDetail({ params, searchParams }: { params: Prom
   const beans = await getBeans();
   const ratings = await myRatings(user.id);
   const col = collectionById(sub.collection);
-  const profile = (await getProfile(user.id)) ?? DEFAULT_PROFILE;
+  const saved = await getProfile(user.id);
+  const profile = saved && checkProfile(saved).length === 0 ? saved : DEFAULT_PROFILE; // 저장된 취향이 망가져 있어도 화면이 깨지지 않게
   const picked = beansFor(sub, beans, profile, today, ratings, col?.match);
   return (
     <main>

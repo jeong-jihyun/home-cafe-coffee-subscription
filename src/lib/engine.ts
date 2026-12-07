@@ -9,6 +9,8 @@ export const METHODS: Record<string, string> = {
   콜드브루: "굵게",
 };
 export const CYCLES: Record<string, number> = { "1주": 7, "2주": 14, "3주": 21, "4주": 28 }; // 고객이 1~4주 중 선택
+// 취향 진단 전 기본 취향(서버·브라우저 공용)
+export const DEFAULT_PROFILE: Profile = { acidity: 4, body: 2, bitter: 2, method: "핸드드립", cycle: "2주", grams: 200 };
 export const FRESH_MIN = 5, FRESH_MAX = 30, STALE = 45; // 로스팅 후 일수 기준(예시값)
 
 export interface Profile {

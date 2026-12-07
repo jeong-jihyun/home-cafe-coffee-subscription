@@ -270,3 +270,8 @@ fieldset { border: 0; }
 .history li > :last-child, .skip-list li > :last-child, .section-head > :last-child { flex-shrink: 0; }
 .bean-mini, .bean-card, .collection-card, .guide-card, .sub-card, .rec-card > div { min-width: 0; overflow: hidden; }
 .info-list dd .badge { display: inline-flex; }
+/* 한 줄 말줄임 글자가 격자 칸을 밀어내지 않게 */
+.bean-grid > li, .pick-list > li, .sub-list > li, .guide-list > li, .origin-list > li, .rec-list > li { min-width: 0; }
+.bean-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) { .bean-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .bean-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

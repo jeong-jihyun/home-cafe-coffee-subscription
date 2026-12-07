@@ -15,6 +15,11 @@ import BeanOptions from "./BeanOptions";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const b = await getBean((await params).id);
+  return b ? { title: b.name, description: `${b.origin} ${b.region} · ${b.notes?.join(", ")} · ${b.desc}` } : {};
+}
+
 function TasteBar({ label, v }: { label: string; v: number }) {
   return (
     <div className="taste-row">

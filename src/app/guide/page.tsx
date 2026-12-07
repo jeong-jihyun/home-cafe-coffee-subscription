@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GUIDES } from "@/data/guides";
 import BeanImage from "@/components/BeanImage";
 
-export const metadata = { title: "추출 가이드 · BEANLY" };
+export const metadata = { title: "추출 가이드" };
 
 export default function GuidePage() {
   return (

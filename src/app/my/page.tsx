@@ -4,6 +4,7 @@ import { getAddress, getProfile } from "@/lib/store";
 import { getBeans, myRatings } from "@/lib/beans";
 import { logout } from "@/app/actions";
 import MyAddress from "./MyAddress";
+import Withdraw from "./Withdraw";
 
 export const dynamic = "force-dynamic";
 const PROVIDER = { google: "구글", kakao: "카카오", naver: "네이버" } as Record<string, string>;
@@ -50,6 +51,7 @@ export default async function MyPage() {
       </section>
       <section className="section">
         <form action={logout}><button className="btn btn-ghost btn-block">로그아웃</button></form>
+        <Withdraw />
         
       </section>
     </main>

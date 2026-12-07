@@ -84,7 +84,7 @@ export function beansFor(s: Sub, beans: Bean[], profile: Profile, today: string,
     const methods = match ? [p.method, ...new Set(pool.flatMap((b) => b.methods))] : [p.method];
     let r;
     for (const m of methods) {
-      r = recommend({ ...p, ...decafOk, method: m, grams: s.grams, cycle: s.cycle }, pool, parseDate(today), 1).recs[0];
+      try { r = recommend({ ...p, ...decafOk, method: m, grams: s.grams, cycle: s.cycle }, pool, parseDate(today), 1).recs[0]; } catch { r = undefined; }
       if (r) break;
     }
     return r ? [r.bean] : [];
